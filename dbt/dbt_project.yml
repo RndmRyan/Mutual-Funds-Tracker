@@ -1,0 +1,36 @@
+name: fundlens
+version: "1.0.0"
+config-version: 2
+profile: fundlens
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  unusual_move_z: 3            # |daily move| / typical daily range that counts as "unusual"
+  max_daily_move: 0.25         # bigger consecutive-day moves are almost certainly parse errors
+  freshness_business_days: 2   # allow one public holiday before calling the data stale
+  local_timezone: Asia/Karachi
+
+models:
+  fundlens:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +materialized: table
+    portfolio:
+      # Views, not tables: a transaction a user just entered must show up immediately,
+      # not after the next nightly run.
+      +materialized: view
+
+seeds:
+  fundlens:
+    fund_aliases:
+      +column_types: {alias_name: text, fund_key: text}
+    risk_free_rate:
+      +column_types: {effective_date: date, annual_rate_pct: numeric, source: text}

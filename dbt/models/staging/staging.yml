@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: stg_nav_quotes
+    description: One clean row per fund per price (validity) date.
+    tests:
+      - unique_combination:
+          arguments: {columns: [fund_key, nav_date]}
+    columns:
+      - name: fund_key
+        tests: [not_null]
+      - name: nav_date
+        tests: [not_null]
+      - name: nav_rs
+        tests: [not_null, positive]
+      - name: category
+        tests: [not_null]

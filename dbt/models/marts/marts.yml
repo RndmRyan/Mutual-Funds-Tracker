@@ -1,0 +1,60 @@
+version: 2
+models:
+  - name: dim_fund
+    description: Fund dimension, SCD type 2. A rename or re-categorisation adds a version instead of overwriting.
+    tests:
+      - unique_combination:
+          arguments: {columns: [fund_key, valid_from]}
+    columns:
+      - name: fund_sk
+        tests: [unique, not_null]
+      - name: fund_key
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
+  - name: fct_nav
+    description: Observed price per fund per date with the move since the previous observation.
+    tests:
+      - unique_combination:
+          arguments: {columns: [fund_key, nav_date]}
+    columns:
+      - name: fund_key
+        tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_fund')", field: fund_key}
+      - name: nav_rs
+        tests: [not_null, positive]
+      - name: buy_price_rs
+        tests: [not_null, positive]
+      - name: sell_price_rs
+        tests: [not_null, positive]
+  - name: fct_nav_daily
+    description: Calendar-complete, forward-filled price series (flags which rows are real observations).
+    tests:
+      - unique_combination:
+          arguments: {columns: [fund_key, nav_date]}
+    columns:
+      - name: nav_rs
+        tests: [not_null, positive]
+  - name: mart_fund_performance
+    description: Latest price, trailing price returns, volatility, max drawdown and Sharpe-style score per fund.
+    columns:
+      - name: fund_key
+        tests: [unique, not_null]
+      - name: max_drawdown
+        description: Worst peak-to-trough fall in the tracked history (0 or negative).
+  - name: mart_leaderboard
+    description: Funds ranked by return per window, overall and within category.
+    tests:
+      - unique_combination:
+          arguments: {columns: [fund_key, return_window]}
+    columns:
+      - name: return_window
+        tests:
+          - accepted_values:
+              arguments: {values: ['1m', '3m', '6m', '1y', 'ytd']}
+  - name: mart_movement_flags
+    description: Recent daily moves scored against each fund's own typical range.
+  - name: mart_data_health
+    description: Live freshness indicator used by the dashboard strip and the freshness alert.

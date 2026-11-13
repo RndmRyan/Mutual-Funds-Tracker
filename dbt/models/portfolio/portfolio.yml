@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: vw_portfolio_transactions
+    description: User transactions converted to units using warehouse prices (live view).
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+  - name: vw_portfolio_holdings
+    description: Current units, cost, value and gain per user per fund (live view).
+    tests:
+      - unique_combination:
+          arguments: {columns: [user_id, fund_key]}
+  - name: vw_portfolio_daily
+    description: Daily value and net invested per user per fund (live view).

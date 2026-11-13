@@ -1,0 +1,30 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    description: Immutable landing zone written by the Python loader.
+    tables:
+      - name: statements
+        description: One row per source document (email / printout), with the original bytes.
+        columns:
+          - name: statement_id
+            tests: [unique, not_null]
+      - name: nav_quotes
+        description: Parsed statement rows exactly as printed.
+        columns:
+          - name: statement_id
+            tests:
+              - not_null
+              - relationships:
+                  arguments: {to: "source('raw', 'statements')", field: statement_id}
+  - name: app
+    schema: app
+    description: Data entered by signed-in users of the web app.
+    tables:
+      - name: users
+      - name: transactions
+        columns:
+          - name: txn_type
+            tests:
+              - accepted_values:
+                  arguments: {values: [buy, sell]}

@@ -1,0 +1,15 @@
+version: 2
+seeds:
+  - name: fund_aliases
+    description: >
+      Maps an old or alternative printed fund name to a stable fund_key, so a rename
+      continues the same price history instead of starting a "new" fund.
+  - name: risk_free_rate
+    description: >
+      State Bank of Pakistan policy rate by effective date, used as the risk-free rate
+      in the Sharpe-style score. Maintained by hand - append a row when the rate changes.
+    columns:
+      - name: effective_date
+        tests: [unique, not_null]
+      - name: annual_rate_pct
+        tests: [not_null, positive]
