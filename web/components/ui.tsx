@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { fmtDate } from "@/lib/format";
+import type { Backtest, Health } from "@/lib/queries";
+
+export function Tabs({
+  items, current, hrefFor,
+}: { items: { key: string; label: string }[]; current: string; hrefFor: (key: string) => string }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {items.map((i) => (
+        <Link key={i.key} href={hrefFor(i.key)} className="tab" aria-current={i.key === current} scroll={false}>
+          {i.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export const RANGE_TABS = [
+  { key: "1m", label: "1M" }, { key: "3m", label: "3M" }, { key: "6m", label: "6M" },
+  { key: "1y", label: "1Y" }, { key: "all", label: "All" },
+];
+
+export function Stat({
+  label, value, sub, tone = "",
+}: { label: string; value: string; sub?: string; tone?: string }) {
+  return (
+    <div className="card">
+      <div className="text-xs text-muted">{label}</div>
+      <div className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{value}</div>
+      {sub && <div className="mt-1 text-xs text-ink-2">{sub}</div>}
+    </div>
+  );
+}
+
+export function HealthStrip({ health }: { health: Health | null }) {
+  if (!health) {
+    return (
+      <div className="border-b border-grid bg-surface px-4 py-1.5 text-center text-xs text-ink-2">
+        No price data has been loaded yet.
+      </div>
+    );
+  }
+  return (
+    <div className="border-b border-grid bg-surface px-4 py-1.5 text-xs text-ink-2">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="inline-block h-2 w-2 rounded-full"
+            style={{ background: health.isFresh ? "#0ca30c" : "#d03b3b" }} />
+          {health.isFresh ? "Data is up to date" : `Data is stale (${health.businessDaysStale} business days behind)`}
+        </span>
+        <span>Latest price sheet: {fmtDate(health.latestStatementDate)}</span>
+        <span>{health.fundsTracked} funds · {health.priceDatesTracked} price dates</span>
+      </div>
+    </div>
+  );
+}
+
+export function ForecastWarning() {
+  return (
+    <div className="notice" role="note">
+      <strong>This is an experimental statistical model, not a prediction you should rely on.</strong>{" "}
+      It only looks at past price patterns. It knows nothing about markets, interest rates, fund decisions or
+      news, and funds can and do fall outside the range shown. It is not financial advice and not a reason to
+      buy, hold or sell anything.
+    </div>
+  );
+}
+
+export function BacktestTable({ backtests }: { backtests: Backtest[] }) {
+  if (backtests.length === 0) return null;
+  return (
+    <div className="overflow-x-auto">
+      <table className="tbl">
+        <thead>
+          <tr>
+            <th>Horizon</th><th className="num">Model error</th><th className="num">“No change” error</th>
+            <th className="num">Outcomes inside range</th><th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {backtests.map((b) => {
+            const tested = b.maeModel !== null && b.maeNaive !== null;
+            return (
+              <tr key={b.horizonDays}>
+                <td>{b.horizonDays} days</td>
+                <td className="num">{tested ? `${(b.maeModel! * 100).toFixed(2)}%` : "–"}</td>
+                <td className="num">{tested ? `${(b.maeNaive! * 100).toFixed(2)}%` : "–"}</td>
+                <td className="num">{b.coverage80 !== null ? `${(b.coverage80 * 100).toFixed(0)}% (target 80%)` : "–"}</td>
+                <td className="text-ink-2">
+                  {b.status === "skipped" ? `Not trained: ${b.reason}`
+                    : !tested ? "Trained, but not enough history to test it yet"
+                    : b.maeModel! < b.maeNaive! ? "Beat the simple baseline on unseen data"
+                    : "Did not beat simply assuming no change"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
