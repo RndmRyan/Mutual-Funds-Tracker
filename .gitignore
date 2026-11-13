@@ -1,0 +1,26 @@
+# local data: Gmail printouts contain a personal email address - never commit
+data/
+*.pdf
+!docs/original_proposal.pdf
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+# web
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.claude/
+.user.yml
