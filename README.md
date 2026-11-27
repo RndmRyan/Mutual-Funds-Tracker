@@ -50,7 +50,8 @@ inside the warehouse in dbt.
 | Raw | `raw` | The original email/file bytes plus the rows exactly as printed. Immutable. |
 | Clean | `analytics_staging` | Typed, one row per fund per price date. |
 | Curated | `analytics` | `dim_fund` (SCD type 2), `fct_nav`, `fct_nav_daily`, performance, leaderboard, movement flags, data health, live portfolio views. |
-| App | `app` | Users and the transactions they enter. |
+| App | `app` | Users, the transactions they enter, and the usage-event outbox. |
+| Product | `product` | Usage KPIs and insights, written by StreamLens, read by `/admin`. |
 | ML | `ml` | Forecast ranges and the model's back-test scorecard. |
 
 ## Stack, and why
@@ -92,6 +93,20 @@ laptop. The goal changed to a **live, multi-user app with nothing running locall
 | Same email read twice | Statements are keyed by a hash of their content, so a re-run inserts nothing. |
 | A wrong number slips in | dbt tests check positivity, uniqueness, fund count and day-over-day bounds. A failing test fails the run before the marts are rebuilt. |
 | Too little history | Returns show a dash rather than a number built on a stale price. The forecast model refuses to train. |
+
+## Product analytics (how the app itself is used)
+
+The app records which pages and controls are used so it can be improved: page views, the fund
+opened, the chart range chosen, whether saving a transaction worked and, if not, why. Amounts are
+kept only as a range, users only as a keyed-hash pseudonym, and nothing is recorded when the
+browser's Do Not Track is on. The vocabulary is in [`web/lib/analytics.ts`](web/lib/analytics.ts).
+
+Events are written to an outbox table (`app.event_outbox`) and processed by a separate streaming
+project, **StreamLens** (`../streamlens`: Kafka → Spark Structured Streaming → Delta Lake →
+Postgres `product` schema). The results are shown on an admin-only dashboard at `/admin`
+(allow-list in `ADMIN_EMAILS`), which is deliberately separate from the fund pages: fund KPIs
+and usage KPIs never share a screen. If StreamLens is not running, events simply wait in the
+outbox and the app is unaffected.
 
 ## Running it
 

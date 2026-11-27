@@ -23,6 +23,10 @@ const SECTIONS: { title: string; body: string }[] = [
     title: "The forecast",
     body: "A gradient-boosted quantile regression model looks at each fund's recent momentum and volatility and estimates a range for the price 30, 90 and 180 days ahead. It is tested on a recent period it never saw and scored against simply assuming the price does not change; that scorecard is shown wherever a forecast is. It is an experiment in applied statistics, not a view on where any fund is going.",
   },
+  {
+    title: "Usage statistics",
+    body: "To see which parts of the app are useful, it records which pages and controls are used: the page, the fund it concerned, the chart range chosen, and whether saving a transaction worked. Amounts are recorded only as a range (for example Rs 10k to 50k), never the exact figure. Events are stored under a random-looking code instead of your name, email or account id. Nothing is recorded if your browser's Do Not Track setting is on, and nothing is shared with third parties.",
+  },
 ];
 
 export default async function MethodologyPage() {

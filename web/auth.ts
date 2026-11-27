@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { query } from "@/lib/db";
+import { recordEvent } from "@/lib/events";
 
 // A one-click local login so the app can be developed without Google credentials.
 // It can never be active on a deployed build: NODE_ENV is "production" there.
@@ -36,6 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           [account.provider, account.providerAccountId, user?.email ?? null, user?.name ?? null],
         );
         token.uid = rows[0].user_id;
+        await recordEvent(rows[0].user_id, "signed_in");
       }
       return token;
     },
