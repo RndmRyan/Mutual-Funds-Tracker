@@ -33,11 +33,17 @@ import pandas as pd
 
 HEADER_MAP = {
     "funds category": "fund_name",
+    # Al Meezan has relabelled the email table over time: "Funds" for "Funds Category"
+    # (Sep 2026) and the price columns without "(Rs.)" (Oct 2026 onwards).
+    "funds": "fund_name",
     "launch date": "launch_date",
     "validity date": "validity_date",
     "repurchase (rs.)": "repurchase_rs",
+    "repurchase": "repurchase_rs",
     "offer (rs.)": "offer_rs",
+    "offer": "offer_rs",
     "nav (rs.)": "nav_rs",
+    "nav": "nav_rs",
     "mtd": "return_mtd_pct",
     "fytd": "return_fytd_pct",
     "cytd": "return_cytd_pct",

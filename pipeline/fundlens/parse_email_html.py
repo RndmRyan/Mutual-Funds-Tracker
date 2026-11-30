@@ -26,7 +26,11 @@ from .parse_gmail_pdf import (
 )
 
 BOLD_STYLE = re.compile(r"font-weight\s*:\s*(bold|[6-9]00)", re.I)
+BACKGROUND_STYLE = re.compile(r"background(?:-color)?\s*:\s*(#[0-9a-f]{3,6}\b|[a-z]+)", re.I)
+NAMED_DARK = {"black", "purple", "navy", "maroon", "indigo", "darkblue", "darkgreen", "teal"}
 SUBJECT_DATE = re.compile(r"([A-Za-z]+ \d{1,2}, \d{4})")
+# First header cell; the table was relabelled from "Funds Category" to "Funds" in Sep 2026.
+TABLE_HEADER = {"funds category", "funds"}
 
 
 def statement_date_from_subject(subject: str) -> str | None:
@@ -65,6 +69,35 @@ def _is_bold(cell: Tag) -> bool:
     return any(BOLD_STYLE.search(t.get("style", "")) for t in [cell, *cell.find_all(True)])
 
 
+def _is_dark(colour: str) -> bool:
+    colour = colour.lower()
+    if not colour.startswith("#"):
+        return colour in NAMED_DARK
+    hexes = colour[1:]
+    if len(hexes) == 3:
+        hexes = "".join(c * 2 for c in hexes)
+    if len(hexes) != 6:
+        return False
+    r, g, b = (int(hexes[i : i + 2], 16) for i in (0, 2, 4))
+    return 0.299 * r + 0.587 * g + 0.114 * b < 128
+
+
+def _has_dark_background(row: Tag, cell: Tag) -> bool:
+    for el in (row, cell):
+        colours = [m.group(1) for m in BACKGROUND_STYLE.finditer(el.get("style", ""))]
+        colours += [el["bgcolor"]] if el.get("bgcolor") else []
+        if any(_is_dark(c) for c in colours):
+            return True
+    return False
+
+
+def _is_category(row: Tag, cell: Tag) -> bool:
+    """Category headings: white text on a dark (purple) band in the live emails, bold text in
+    simpler layouts. Fund sub-groups are on a light grey band or unstyled. The row-level
+    font-weight is deliberately ignored: the live emails set it on both kinds of row."""
+    return _has_dark_background(row, cell) or _is_bold(cell)
+
+
 def parse_html(html: str, statement_date: str | None, origin: str = "email") -> pd.DataFrame:
     soup = BeautifulSoup(html, "html.parser")
     records: list[dict] = []
@@ -72,14 +105,17 @@ def parse_html(html: str, statement_date: str | None, origin: str = "email") -> 
     columns: dict[int, str] | None = None
 
     for row in soup.find_all("tr"):
-        if row.find("tr"):
-            continue  # layout wrapper around a nested table; its inner rows come later
         cells = _cells(row)
+        if any(cell.find("table") for cell in cells):
+            continue  # layout wrapper around a nested table; its inner rows come later
+        # A row can also contain <tr>s without being a wrapper: some emails leave a heading's
+        # <tr> unclosed, so the parser nests the following rows inside it. Only the row's own
+        # cells are read here, and the nested rows are visited on their own afterwards.
         texts = _expand(cells)
         if not texts:
             continue
 
-        if texts[0].lower() == "funds category":
+        if texts[0].lower() in TABLE_HEADER:
             columns = build_column_map(texts)
             continue
         if columns is None:
@@ -89,7 +125,7 @@ def parse_html(html: str, statement_date: str | None, origin: str = "email") -> 
         if not any(texts[1:]):
             if not label:
                 continue
-            if _is_bold(cells[0]):
+            if _is_category(row, cells[0]):
                 category, fund_group = label, ""
             elif len(label) < 80 and not label.startswith("("):
                 fund_group = label

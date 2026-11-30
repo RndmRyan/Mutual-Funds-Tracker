@@ -14,28 +14,51 @@ RETURNS = ["return_mtd_pct", "return_fytd_pct", "return_cytd_pct", "return_fy26_
            "return_fy25_pct", "return_since_inception_pct"]
 
 
-def _fmt_date(iso):
-    return pd.Timestamp(iso).strftime("%b %d, %Y")
-
-
 def _num(value, suffix=""):
     return "" if pd.isna(value) else f"{value:,.4f}".rstrip("0").rstrip(".") + suffix
 
 
-def build_email(df: pd.DataFrame) -> str:
+PURPLE_ROW = "color: white; background-color: #7030a0; font-weight: bold;"
+
+
+def build_email(df: pd.DataFrame, layout: str = "simple") -> str:
+    """An email-like table. Layouts mirror what Al Meezan has actually sent:
+
+    simple     bold category headings, the original (Rs.) headers
+    live_2025  categories on a purple band, unstyled sub-group rows, and category <tr>s
+               left unclosed (the following rows end up nested inside them)
+    live_2026  "Funds" / "NAV" / "Offer" / "Repurchase" headers, "15 Jun 2009" dates and
+               bold sub-group rows on a light grey band
+    """
+    headers = list(HEADERS)
+    date_fmt = "%b %d, %Y"
+    if layout == "live_2026":
+        headers[:6] = ["Funds", "Launch Date", "Validity Date", "Repurchase", "Offer", "NAV"]
+        date_fmt = "%d %b %Y"
     rows = ["<tr><td colspan='12'>Dear Investor, please find today's prices.</td></tr>",
-            "<tr>" + "".join(f"<th>{h}</th>" for h in HEADERS) + "</tr>"]
+            "<tr><td></td><td colspan='6'>Returns ^</td></tr>",
+            "<tr>" + "".join(f"<th>{h}</th>" for h in headers) + "</tr>"]
     category = group = None
     for rec in df.to_dict("records"):
         if rec["category"] != category:
             category, group = rec["category"], None
-            rows.append(f"<tr><td colspan='12'><b><font color='#ABABAB'>{escape(category)}</font></b></td></tr>")
+            if layout == "simple":
+                rows.append(f"<tr><td colspan='12'><b><font color='#ABABAB'>{escape(category)}</font></b></td></tr>")
+            else:
+                close = "" if layout == "live_2025" else "</tr>"
+                rows.append(f"<tr style='{PURPLE_ROW}'><td>{escape(category)}</td>"
+                            f"<td colspan='11' bgcolor='White'>&nbsp;</td>{close}")
         if rec["fund_group"] and rec["fund_group"] != group:
             group = rec["fund_group"]
-            rows.append(f"<tr><td>{escape(group)}</td>" + "<td></td>" * 11 + "</tr>")
+            if layout == "live_2026":
+                rows.append(f"<tr style='background:#EFEFEF;font-weight:bold'><td>{escape(group)}</td>"
+                            "<td colspan='11'></td></tr>")
+            else:
+                rows.append(f"<tr><td>{escape(group)}</td>" + "<td></td>" * 11 + "</tr>")
         printed_nav = rec["nav_rs"] if rec["nav_source"] == "NAV (Rs.)" else float("nan")
         cells = [escape(rec["fund_name"]) + (rec["fund_note_marker"] or ""),
-                 _fmt_date(rec["launch_date"]), _fmt_date(rec["validity_date"]),
+                 pd.Timestamp(rec["launch_date"]).strftime(date_fmt),
+                 pd.Timestamp(rec["validity_date"]).strftime(date_fmt),
                  _num(rec["repurchase_rs"]), _num(rec["offer_rs"]), _num(printed_nav),
                  *[_num(rec[c], "%") for c in RETURNS]]
         rows.append("<tr>" + "".join(f"<td>\n  {c}\n</td>" for c in cells) + "</tr>")
@@ -51,8 +74,9 @@ def fixture_frame():
     return df
 
 
-def test_html_round_trip(fixture_frame):
-    parsed = parse_html(build_email(fixture_frame), "2026-07-16")
+@pytest.mark.parametrize("layout", ["simple", "live_2025", "live_2026"])
+def test_html_round_trip(fixture_frame, layout):
+    parsed = parse_html(build_email(fixture_frame, layout), "2026-07-16")
     assert len(parsed) == len(fixture_frame)
     assert validate(parsed, "test") == []
     for col in ("category", "fund_group", "fund_name", "launch_date", "validity_date", "nav_source"):
