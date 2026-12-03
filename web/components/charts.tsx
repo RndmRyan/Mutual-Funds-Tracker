@@ -15,10 +15,10 @@ const dateLabel = (t: number) =>
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const precise = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 });
 
-const axis = { stroke: "var(--axis)", tick: { fill: "var(--muted)", fontSize: 11 }, tickLine: false } as const;
+const axis = { stroke: "var(--axis)", tick: { fill: "var(--ink-muted)", fontSize: 11 }, tickLine: false } as const;
 const tooltipStyle = {
   contentStyle: {
-    background: "var(--surface)", border: "1px solid var(--grid)", borderRadius: 8, fontSize: 12, color: "var(--ink)",
+    background: "var(--paper)", border: "1px solid var(--grid)", borderRadius: 8, fontSize: 12, color: "var(--ink)",
   },
   labelStyle: { color: "var(--ink-2)", marginBottom: 4 },
   itemStyle: { color: "var(--ink)" },
@@ -27,7 +27,7 @@ const tooltipStyle = {
 const legendText = (value: string) => <span style={{ color: "var(--ink-2)" }}>{value}</span>;
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="flex h-56 items-center justify-center text-sm text-muted">{children}</div>;
+  return <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">{children}</div>;
 }
 
 /** Single fund price line, optionally followed by a forecast range. */
@@ -130,7 +130,7 @@ export function PortfolioChart({ points }: { points: { date: string; value: numb
           wrapperStyle={{ fontSize: 12, color: "var(--ink-2)" }} />
         <Line dataKey="value" name="Portfolio value" stroke="var(--series-1)" strokeWidth={2} dot={false}
           isAnimationActive={false} />
-        <Line dataKey="invested" name="Net amount invested" stroke="var(--muted)" strokeWidth={2} strokeDasharray="5 4"
+        <Line dataKey="invested" name="Net amount invested" stroke="var(--ink-muted)" strokeWidth={2} strokeDasharray="5 4"
           dot={false} isAnimationActive={false} type="stepAfter" />
       </LineChart>
     </ResponsiveContainer>

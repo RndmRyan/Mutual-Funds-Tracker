@@ -24,3 +24,5 @@ node_modules/
 next-env.d.ts
 .claude/
 .user.yml
+# skills CLI lock file (local tooling)
+skills-lock.json

@@ -1,4 +1,3 @@
-import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "How it works" };
 
@@ -29,11 +28,10 @@ const SECTIONS: { title: string; body: string }[] = [
   },
 ];
 
-export default async function MethodologyPage() {
-  await requireUser();
+export default function MethodologyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold">How it works</h1>
+      <h1 className="text-3xl">How the numbers are worked out</h1>
       {SECTIONS.map((s) => (
         <section key={s.title} className="card">
           <h2 className="font-medium">{s.title}</h2>

@@ -26,7 +26,7 @@ export function Stat({
 }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="card">
-      <div className="text-xs text-muted">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className={`mt-1 text-2xl font-semibold tabular-nums ${tone}`}>{value}</div>
       {sub && <div className="mt-1 text-xs text-ink-2">{sub}</div>}
     </div>
@@ -34,23 +34,20 @@ export function Stat({
 }
 
 export function HealthStrip({ health }: { health: Health | null }) {
-  if (!health) {
-    return (
-      <div className="border-b border-grid bg-surface px-4 py-1.5 text-center text-xs text-ink-2">
-        No price data has been loaded yet.
-      </div>
-    );
-  }
   return (
-    <div className="border-b border-grid bg-surface px-4 py-1.5 text-xs text-ink-2">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="inline-block h-2 w-2 rounded-full"
-            style={{ background: health.isFresh ? "#0ca30c" : "#d03b3b" }} />
-          {health.isFresh ? "Data is up to date" : `Data is stale (${health.businessDaysStale} business days behind)`}
-        </span>
-        <span>Latest price sheet: {fmtDate(health.latestStatementDate)}</span>
-        <span>{health.fundsTracked} funds · {health.priceDatesTracked} price dates</span>
+    <div className="border-b border-border bg-paper-2 px-4 py-1.5 text-xs text-ink-2">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1">
+        {!health ? (
+          <span>No price data has been loaded yet.</span>
+        ) : (
+          <>
+            <span className={health.isFresh ? "tag tag-in" : "tag"}>
+              {health.isFresh ? "Up to date" : `${health.businessDaysStale} business days behind`}
+            </span>
+            <span>Latest price sheet {fmtDate(health.latestStatementDate)}</span>
+            <span>{health.fundsTracked} funds, {health.priceDatesTracked} price dates</span>
+          </>
+        )}
       </div>
     </div>
   );

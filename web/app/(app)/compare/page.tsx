@@ -1,8 +1,7 @@
 import { CompareChart } from "@/components/charts";
-import { RANGE_TABS, Tabs } from "@/components/ui";
+import { RANGE_TABS, Tabs } from "@/components/blocks";
 import { fmtPct, parseRange, rangeStart, toneClass } from "@/lib/format";
 import { getDailySeries, getFunds } from "@/lib/queries";
-import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "Compare" };
 const MAX_FUNDS = 6;
@@ -10,7 +9,6 @@ const MAX_FUNDS = 6;
 export default async function ComparePage({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
   const sp = await searchParams;
   const funds = await getFunds();
   const range = parseRange(sp.range);

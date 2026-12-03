@@ -2,10 +2,10 @@
 
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const axis = { stroke: "var(--axis)", tick: { fill: "var(--muted)", fontSize: 11 }, tickLine: false } as const;
+const axis = { stroke: "var(--axis)", tick: { fill: "var(--ink-muted)", fontSize: 11 }, tickLine: false } as const;
 const tooltipStyle = {
   contentStyle: {
-    background: "var(--surface)", border: "1px solid var(--grid)", borderRadius: 8, fontSize: 12, color: "var(--ink)",
+    background: "var(--paper)", border: "1px solid var(--grid)", borderRadius: 8, fontSize: 12, color: "var(--ink)",
   },
   labelStyle: { color: "var(--ink-2)", marginBottom: 4 },
   itemStyle: { color: "var(--ink)" },
@@ -31,7 +31,7 @@ export function TimeSeries({
 }) {
   const fmt = FORMATS[format];
   if (points.filter((p) => p.value !== null).length < 2) {
-    return <div className="flex h-44 items-center justify-center text-sm text-muted">Not enough data in this period yet.</div>;
+    return <div className="flex h-44 items-center justify-center text-sm text-muted-foreground">Not enough data in this period yet.</div>;
   }
   return (
     <ResponsiveContainer width="100%" height={180}>

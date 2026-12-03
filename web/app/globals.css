@@ -1,148 +1,270 @@
+/* Hallmark · shape: app screen + project story · genre: editorial · theme: Ink (by request)
+ * nav: top bar, wordmark left, sign-in right · signature: the NAV board (prices beside their 8-week lines) · states: loading, empty, error, full · ink: paper, accent swapped to Meezan purple by request
+ * axes: light/grotesk-sans/chromatic-purple · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H2 E2 S2 R2 V1 · weakest: V, the pipeline story is the only motion and it stops under reduced motion */
+/* waive 22 · ink and greys at zero chroma · Ink prints in plain black */
+/* waive ink-do-not second colour · gains and losses are green and red because a finance table must say up or down at a glance; purple stays the only highlight */
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 :root {
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #898781;
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --accent: #0f766e;
-  --accent-ink: #ffffff;
-  --up: #006300;
-  --down: #b42323;
-  --warn-bg: #fdf3dc;
-  --warn-border: #eda100;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --series-5: #e87ba4;
-  --series-6: #008300;
-  --series-7: #6250d6;
-  --series-8: #e34948;
-  --band: #b7d3f6;
-}
+  color-scheme: light;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0d0d0d;
-    --surface: #1a1a19;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --muted: #898781;
-    --grid: #2c2c2a;
-    --axis: #383835;
-    --accent: #2dd4bf;
-    --accent-ink: #06201d;
-    --up: #0ca30c;
-    --down: #e66767;
-    --warn-bg: #2b2412;
-    --warn-border: #c98500;
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-    --series-5: #d55181;
-    --series-6: #008300;
-    --series-7: #9085e9;
-    --series-8: #e66767;
-    --band: #184f95;
-  }
+  /* Ink, with the accent re-hued to the purple of the Al Meezan price emails (#7030A0) */
+  --paper: oklch(99.5% 0.003 100);
+  --paper-2: oklch(97% 0.004 100);
+  --paper-3: oklch(94% 0.006 100);
+  --ink: oklch(16% 0.006 300);
+  --ink-2: oklch(28% 0.006 300);
+  --ink-muted: oklch(44% 0.006 300);
+  --rule: oklch(89% 0.004 100);
+  --rule-2: oklch(93.5% 0.003 100);
+  --brand: oklch(45.4% 0.175 307);
+  --brand-ink: oklch(99.5% 0.003 100);
+  --brand-soft: oklch(95% 0.035 307);
+  --brand-soft-ink: oklch(32% 0.12 307);
+  --up: oklch(48% 0.12 150);
+  --down: oklch(52% 0.17 27);
+  --warn-bg: oklch(96% 0.05 85);
+  --warn-rule: oklch(72% 0.14 75);
+
+  /* chart series: purple leads, then a validated categorical set */
+  --series-1: var(--brand);
+  --series-2: #2a78d6;
+  --series-3: #eb6834;
+  --series-4: #1baf7a;
+  --series-5: #eda100;
+  --series-6: #e87ba4;
+  --series-7: #008300;
+  --series-8: #6b6b6b;
+  --band: oklch(92% 0.04 307);
+  --grid: var(--rule);
+  --axis: oklch(80% 0.004 100);
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-float: 0 20px 40px oklch(20% 0 0 / 0.16);
+
+  /* shadcn's names, pointed at Ink */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--paper-3);
+  --accent-foreground: var(--ink);
+  --destructive: var(--down);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--brand);
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
+  --chart-3: var(--series-3);
+  --chart-4: var(--series-4);
+  --chart-5: var(--series-5);
+  --radius: 10px;
 }
 
 @theme inline {
-  --color-page: var(--page);
-  --color-surface: var(--surface);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
-  --color-muted: var(--muted);
-  --color-grid: var(--grid);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
+  --color-rule: var(--rule);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-ink);
   --color-up: var(--up);
   --color-down: var(--down);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-epilogue), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: 12px;
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-body {
-  background: var(--page);
-  color: var(--ink);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    @apply font-sans;
+    scrollbar-color: var(--rule) var(--paper);
+  }
+  body {
+    @apply bg-background text-foreground;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--brand-soft-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer components {
+  /* A well: flat paper-2 with a hairline edge. Ink keeps resting surfaces flat. */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--grid);
+    background: var(--paper);
+    border: 1px solid var(--rule);
     border-radius: 12px;
     padding: 1.25rem;
+  }
+  .well {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 0.5rem 0.9rem;
     font-size: 0.875rem;
-    font-weight: 500;
-    background: var(--accent);
-    color: var(--accent-ink);
-    cursor: pointer;
+    font-weight: 600;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    transition: opacity var(--dur-micro) var(--ease-out);
+  }
+  .btn:hover {
+    opacity: 0.88;
   }
   .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: default;
   }
   .btn-quiet {
-    background: transparent;
-    color: var(--ink-2);
-    border: 1px solid var(--grid);
+    background: var(--paper-2);
+    color: var(--ink);
+    border-color: var(--rule);
   }
   .field {
     width: 100%;
-    border: 1px solid var(--axis);
-    border-radius: 8px;
+    min-height: 2.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
     padding: 0.45rem 0.6rem;
     font-size: 0.875rem;
-    background: var(--surface);
+    background: var(--paper);
     color: var(--ink);
   }
   .label {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--ink-2);
     margin-bottom: 0.25rem;
   }
   .tab {
-    border-radius: 6px;
-    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
     font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--ink-2);
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
   }
-  .tab[aria-current="true"] {
-    background: var(--ink);
-    color: var(--page);
+  .tab:hover {
+    background: var(--paper-3);
   }
+  .tab[aria-current="true"],
+  .tab[aria-current="page"] {
+    background: var(--brand-soft);
+    color: var(--brand-soft-ink);
+  }
+  /* A ruled table: an ink rule on top, hairlines between rows. */
   .tbl {
     width: 100%;
     font-size: 0.875rem;
     border-collapse: collapse;
+    border-top: 1px solid var(--ink);
   }
   .tbl th {
     text-align: left;
-    font-weight: 500;
-    font-size: 0.75rem;
-    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--grid);
+    border-bottom: 1px solid var(--rule);
     white-space: nowrap;
   }
   .tbl td {
     padding: 0.55rem 0.75rem;
-    border-bottom: 1px solid var(--grid);
+    border-bottom: 1px solid var(--rule);
   }
   .tbl .num {
     text-align: right;
@@ -151,9 +273,58 @@ body {
   }
   .notice {
     background: var(--warn-bg);
-    border-left: 3px solid var(--warn-border);
+    border: 1px solid var(--warn-rule);
     border-radius: 6px;
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--paper-3);
+    color: var(--ink-2);
+  }
+  .tag-in {
+    background: var(--brand-soft);
+    color: var(--brand-soft-ink);
+  }
+}
+
+@layer components {
+  /* The pipeline: a pulse runs through the six stages in turn. Static under reduced motion. */
+  .pipeline-stage {
+    position: relative;
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--ink);
+    border-radius: 0 0 12px 12px;
+    background: var(--paper);
+    padding: 0.9rem 1rem 1rem;
+    animation: stage-pulse 7.2s var(--ease-out) infinite;
+    animation-delay: calc(var(--i) * 1.2s);
+  }
+  @keyframes stage-pulse {
+    0%,
+    100% {
+      border-top-color: var(--ink);
+      background-color: var(--paper);
+    }
+    6%,
+    14% {
+      border-top-color: var(--brand);
+      background-color: var(--brand-soft);
+    }
+    24% {
+      border-top-color: var(--ink);
+      background-color: var(--paper);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pipeline-stage {
+      animation: none;
+    }
   }
 }

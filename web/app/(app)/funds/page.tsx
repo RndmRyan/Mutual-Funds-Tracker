@@ -1,15 +1,13 @@
 import Link from "next/link";
-import { Tabs } from "@/components/ui";
+import { Tabs } from "@/components/blocks";
 import { fmtDate, fmtPct, fmtPrice, toneClass } from "@/lib/format";
 import { getFunds } from "@/lib/queries";
-import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "Funds" };
 
 export default async function FundsPage({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
   const funds = await getFunds();
   const categories = [...new Set(funds.map((f) => f.category))];
   const raw = (await searchParams).category;
@@ -38,7 +36,7 @@ export default async function FundsPage({
               <tr key={f.fundKey}>
                 <td>
                   <Link href={`/funds/${f.fundKey}`} className="hover:underline">{f.fundName}</Link>
-                  <div className="text-xs text-muted">{f.category}{f.isActive ? "" : " · no longer listed"}</div>
+                  <div className="text-xs text-muted-foreground">{f.category}{f.isActive ? "" : " · no longer listed"}</div>
                 </td>
                 <td className="num">{fmtPrice(f.latestNav)}</td>
                 <td className={`num ${toneClass(f.ret1m)}`}>{fmtPct(f.ret1m)}</td>

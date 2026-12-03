@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NavChart } from "@/components/charts";
-import { BacktestTable, ForecastWarning, RANGE_TABS, Stat, Tabs } from "@/components/ui";
+import { BacktestTable, ForecastWarning, RANGE_TABS, Stat, Tabs } from "@/components/blocks";
 import { fmtDate, fmtPct, fmtPrice, fmtRatio, parseRange, rangeStart, toneClass } from "@/lib/format";
 import { getBacktests, getForecasts, getFund, getNavSeries } from "@/lib/queries";
-import { requireUser } from "@/lib/session";
 
 export async function generateMetadata({ params }: { params: Promise<{ fundKey: string }> }) {
-  await requireUser();
   const fund = await getFund((await params).fundKey);
   return { title: fund?.fundName ?? "Fund" };
 }
@@ -18,7 +16,6 @@ export default async function FundPage({
   params: Promise<{ fundKey: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireUser();
   const { fundKey } = await params;
   const sp = await searchParams;
   const fund = await getFund(fundKey);
@@ -97,7 +94,7 @@ export default async function FundPage({
                 <tbody>
                   {forecasts.map((f) => (
                     <tr key={f.horizonDays}>
-                      <td>{fmtDate(f.targetDate)} <span className="text-muted">({f.horizonDays} days)</span></td>
+                      <td>{fmtDate(f.targetDate)} <span className="text-muted-foreground">({f.horizonDays} days)</span></td>
                       <td className="num">{fmtPrice(f.p10)}</td>
                       <td className="num">{fmtPrice(f.p50)}</td>
                       <td className="num">{fmtPrice(f.p90)}</td>

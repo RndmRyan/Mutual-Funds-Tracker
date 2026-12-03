@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Tabs } from "@/components/ui";
+import { Tabs } from "@/components/blocks";
 import { fmtPct, fmtRatio, toneClass } from "@/lib/format";
 import { getFunds, getLeaderboard } from "@/lib/queries";
-import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "Leaderboard" };
 
@@ -14,7 +13,6 @@ const WINDOWS = [
 export default async function LeaderboardPage({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
   const sp = await searchParams;
   const window = WINDOWS.some((w) => w.key === sp.window) ? (sp.window as string) : "3m";
   const categories = [...new Set((await getFunds()).map((f) => f.category))];
@@ -51,10 +49,10 @@ export default async function LeaderboardPage({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.fundKey}>
-                  <td className="num text-muted">{category ? r.rankInCategory : r.rankOverall}</td>
+                  <td className="num text-muted-foreground">{category ? r.rankInCategory : r.rankOverall}</td>
                   <td>
                     <Link href={`/funds/${r.fundKey}`} className="hover:underline">{r.fundName}</Link>
-                    <div className="text-xs text-muted">{r.category}</div>
+                    <div className="text-xs text-muted-foreground">{r.category}</div>
                   </td>
                   <td className={`num ${toneClass(r.returnValue)}`}>{fmtPct(r.returnValue)}</td>
                   <td className="num">{r.volatility === null ? "–" : `${(r.volatility * 100).toFixed(1)}%`}</td>

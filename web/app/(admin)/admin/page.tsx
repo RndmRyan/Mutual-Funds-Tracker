@@ -1,5 +1,5 @@
 import { TimeSeries } from "@/components/admin-charts";
-import { Stat, Tabs } from "@/components/ui";
+import { Stat, Tabs } from "@/components/blocks";
 import {
   type Anomaly, getAnalytics, type Insight, PERIODS, type PeriodKey, type Share, type SourceKey, SOURCES,
 } from "@/lib/admin-queries";
@@ -45,7 +45,7 @@ function Bars({
   rows, labels = {}, empty, share = true,
 }: { rows: Share[]; labels?: Record<string, string>; empty: string; share?: boolean }) {
   const total = rows.reduce((s, r) => s + r.events, 0);
-  if (total === 0) return <p className="text-sm text-muted">{empty}</p>;
+  if (total === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   const max = Math.max(...rows.map((r) => r.events));
   return (
     <ul className="space-y-2">
@@ -147,6 +147,7 @@ export default async function AdminPage({
         <div className="flex flex-wrap gap-3">
           <Tabs items={SOURCE_TABS} current={source} hrefFor={(k) => href(period, k)} />
           <Tabs items={PERIOD_TABS} current={period} hrefFor={(k) => href(k, source)} />
+          <a href="/admin/suggestions.txt" className="tab">Suggestions (.txt)</a>
         </div>
       </div>
 
