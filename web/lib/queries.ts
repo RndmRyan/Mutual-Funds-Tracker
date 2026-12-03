@@ -1,5 +1,5 @@
 import "server-only";
-import { query } from "@/lib/db";
+import { query, type QueryFn } from "@/lib/db";
 import { num } from "@/lib/format";
 
 const n = (v: unknown) => num(v);
@@ -137,8 +137,8 @@ export type Holding = {
   hasApproximateUnits: boolean;
 };
 
-export async function getHoldings(userId: string): Promise<Holding[]> {
-  const rows = await query(
+export async function getHoldings(userId: string, run: QueryFn = query): Promise<Holding[]> {
+  const rows = await run(
     `select * from analytics.vw_portfolio_holdings where user_id = $1 order by current_value_pkr desc`,
     [userId],
   );
@@ -152,8 +152,8 @@ export async function getHoldings(userId: string): Promise<Holding[]> {
 
 export type PortfolioPoint = { date: string; value: number; invested: number };
 
-export async function getPortfolioSeries(userId: string): Promise<PortfolioPoint[]> {
-  const rows = await query(
+export async function getPortfolioSeries(userId: string, run: QueryFn = query): Promise<PortfolioPoint[]> {
+  const rows = await run(
     `select nav_date, sum(value_pkr) as value_pkr, sum(net_invested_pkr) as net_invested_pkr
        from analytics.vw_portfolio_daily where user_id = $1
       group by nav_date order by nav_date`,
@@ -168,8 +168,8 @@ export type Txn = {
   isApproximate: boolean; note: string | null;
 };
 
-export async function getTransactions(userId: string): Promise<Txn[]> {
-  const rows = await query(
+export async function getTransactions(userId: string, run: QueryFn = query): Promise<Txn[]> {
+  const rows = await run(
     `select t.*, coalesce(f.fund_name, t.fund_key) as fund_name
        from analytics.vw_portfolio_transactions t
        left join analytics.dim_fund f on f.fund_key = t.fund_key and f.is_current
@@ -182,4 +182,31 @@ export async function getTransactions(userId: string): Promise<Txn[]> {
     amount: Number(r.amount_pkr), units: n(r.units), price: n(r.price_rs), priceDate: r.price_date,
     unitsAreExact: r.units_are_exact, isApproximate: Boolean(r.is_approximate), note: r.note,
   }));
+}
+
+/* ------------------------------- pipeline ------------------------------ */
+
+export type PipelineStats = {
+  emailsLoaded: number; emailsRejected: number; pdfsLoaded: number; priceRows: number;
+  firstStatement: string | null; lastStatement: string | null; lastRunAt: string | null;
+};
+
+/** Live counts for the project page, straight from the raw layer. */
+export async function getPipelineStats(): Promise<PipelineStats> {
+  const [r] = await query(`
+    select
+      count(*) filter (where source = 'gmail_imap' and parse_status = 'ok')     as emails_loaded,
+      count(*) filter (where source = 'gmail_imap' and parse_status = 'failed') as emails_rejected,
+      count(*) filter (where source = 'gmail_pdf' and parse_status = 'ok')      as pdfs_loaded,
+      min(statement_date) filter (where parse_status = 'ok')                    as first_statement,
+      max(statement_date) filter (where parse_status = 'ok')                    as last_statement,
+      (select count(*) from raw.nav_quotes)                                      as price_rows,
+      (select max(finished_at) from raw.pipeline_runs where status = 'ok')       as last_run_at
+    from raw.statements`);
+  return {
+    emailsLoaded: Number(r.emails_loaded), emailsRejected: Number(r.emails_rejected),
+    pdfsLoaded: Number(r.pdfs_loaded), priceRows: Number(r.price_rows),
+    firstStatement: r.first_statement, lastStatement: r.last_statement,
+    lastRunAt: r.last_run_at ? new Date(r.last_run_at).toISOString() : null,
+  };
 }

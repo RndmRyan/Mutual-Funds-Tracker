@@ -4,12 +4,18 @@ import { auth } from "@/auth";
 
 export type SessionUser = { id: string; name: string | null; email: string | null };
 
-/** Call at the top of every page, action and query that touches user data. */
-export async function requireUser(): Promise<SessionUser> {
+/** The signed-in user, or null for a visitor. Signing in is optional. */
+export async function getUser(): Promise<SessionUser | null> {
   const session = await auth();
   const id = session?.user?.id;
-  if (!id) redirect("/");
-  return { id, name: session.user?.name ?? null, email: session.user?.email ?? null };
+  return id ? { id, name: session.user?.name ?? null, email: session.user?.email ?? null } : null;
+}
+
+/** Call at the top of every action and query that touches a signed-in user's stored data. */
+export async function requireUser(): Promise<SessionUser> {
+  const user = await getUser();
+  if (!user) redirect("/");
+  return user;
 }
 
 /** Admins are named in ADMIN_EMAILS (comma-separated). The local dev login is one in development. */

@@ -21,3 +21,22 @@ export async function query<T extends QueryResultRow>(text: string, params: unkn
   const result = await pool().query<T>(text, params);
   return result.rows;
 }
+
+export type QueryFn = <T extends QueryResultRow>(text: string, params?: unknown[]) => Promise<T[]>;
+
+/**
+ * Run `fn` inside a transaction that is always rolled back. Used to price a visitor's
+ * browser-saved transactions with the same warehouse views as stored ones: the rows are
+ * inserted, read through the views, and never committed (other sessions never see them).
+ */
+export async function withRollback<R>(fn: (run: QueryFn) => Promise<R>): Promise<R> {
+  const client = await pool().connect();
+  try {
+    await client.query("begin");
+    await client.query("set local statement_timeout = '10s'");
+    return await fn(async (text, params = []) => (await client.query(text, params)).rows);
+  } finally {
+    await client.query("rollback").catch(() => undefined);
+    client.release();
+  }
+}

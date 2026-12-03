@@ -1,52 +1,68 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/auth";
+import { devLoginEnabled, signIn, signOut } from "@/auth";
+import { HealthStrip } from "@/components/blocks";
+import { NavLinks } from "@/components/nav-links";
 import { Tracker } from "@/components/tracker";
-import { HealthStrip } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import { getHealth } from "@/lib/queries";
-import { isAdmin, requireUser } from "@/lib/session";
+import { getUser, isAdmin } from "@/lib/session";
 
-const NAV = [
-  { href: "/portfolio", label: "My portfolio" },
-  { href: "/funds", label: "Funds" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/compare", label: "Compare" },
-  { href: "/methodology", label: "How it works" },
-];
+const REPO = "https://github.com/RndmRyan/Mutual-Funds-Tracker";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-  const health = await getHealth();
+  const [user, health] = await Promise.all([getUser(), getHealth()]);
+  const nav = [
+    { href: "/", label: "Prices" },
+    { href: "/portfolio", label: "My portfolio" },
+    { href: "/funds", label: "Funds" },
+    { href: "/leaderboard", label: "Leaderboard" },
+    { href: "/compare", label: "Compare" },
+    { href: "/methodology", label: "How it works" },
+    ...(user && isAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
   return (
     <>
-      <Suspense fallback={null}><Tracker /></Suspense>
-      <header className="border-b border-grid bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/portfolio" className="font-semibold">FundLens</Link>
-          <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:text-ink">{n.label}</Link>
-            ))}
-            {isAdmin(user) && <Link href="/admin" className="hover:text-ink">Admin</Link>}
-          </nav>
-          <form
-            className="ml-auto flex items-center gap-3 text-sm text-ink-2"
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/" });
-            }}
-          >
-            <span className="hidden sm:inline">{user.name ?? user.email}</span>
-            <button className="btn btn-quiet">Sign out</button>
-          </form>
+      {/* Usage analytics only for people who signed in; visitors are not tracked. */}
+      {user && <Suspense fallback={null}><Tracker /></Suspense>}
+      <header className="border-b border-border bg-background">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+          <Link href="/" className="text-lg font-bold tracking-tight no-underline">
+            Fund<span className="text-brand">Lens</span>
+          </Link>
+          <NavLinks items={nav} />
+          <div className="ml-auto flex items-center gap-2 text-sm text-ink-2">
+            {user ? (
+              <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}
+                className="flex items-center gap-3">
+                <span className="hidden sm:inline">{user.name ?? user.email}</span>
+                <Button variant="outline" size="sm">Sign out</Button>
+              </form>
+            ) : (
+              <>
+                {devLoginEnabled && (
+                  <form action={async () => { "use server"; await signIn("dev", { redirectTo: "/portfolio" }); }}>
+                    <Button variant="ghost" size="sm">Dev login</Button>
+                  </form>
+                )}
+                <form action={async () => { "use server"; await signIn("google", { redirectTo: "/portfolio" }); }}>
+                  <Button variant="outline" size="sm">Sign in</Button>
+                </form>
+              </>
+            )}
+          </div>
         </div>
       </header>
       <HealthStrip health={health} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-      <footer className="border-t border-grid px-4 py-4 text-center text-xs text-muted">
-        Educational project. Not financial advice. Prices are as disclosed by the fund manager; returns are
-        price returns and may exclude dividends. Anonymous usage statistics are collected to improve the app
-        (<Link href="/methodology" className="underline">what is recorded</Link>).
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-sm text-muted-foreground">
+          <span>A personal data engineering project. Not affiliated with Al Meezan. Not financial advice.</span>
+          <span className="ml-auto flex gap-4">
+            <Link href="/methodology" className="underline">How it works</Link>
+            <a href={REPO} className="underline">Source on GitHub</a>
+          </span>
+        </div>
       </footer>
     </>
   );
