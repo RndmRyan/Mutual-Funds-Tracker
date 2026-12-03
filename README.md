@@ -31,7 +31,7 @@ flowchart LR
         U[(app: users, transactions)]
         ML[(ml)]
     end
-    W[Next.js on Vercel<br/>Google sign-in]
+    W[Next.js on Vercel<br/>optional Google sign-in]
 
     M --> E --> L --> R --> T --> S --> K
     K --> F --> ML
@@ -137,8 +137,9 @@ charts and the forecast can be exercised. It refuses to run against a remote dat
 
 1. **Database:** create a Neon Postgres database (Vercel → Storage). 
 2. **Web:** import this repository into Vercel with root directory `web`. Set `DATABASE_URL`
-   (pooled), `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`. In Google Cloud, add
-   `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI.
+   (pooled), `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and for the suggestion box
+   `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET_KEY` (reCAPTCHA v2 checkbox). In Google
+   Cloud, add `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI.
 3. **Pipeline:** add GitHub Actions secrets `DATABASE_URL` (direct, unpooled),
    `FUNDLENS_IMAP_USER`, `FUNDLENS_IMAP_APP_PASSWORD` (a Gmail app password), and optionally
    `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`.
@@ -160,5 +161,5 @@ charts and the forecast can be exercised. It refuses to run against a remote dat
 
 ## Data and terms
 
-Prices are the fund manager's own public disclosures, received by email. The app sits behind
-sign-in and the repository contains only a few parsed sample statements as test fixtures.
+Prices are the fund manager's own public disclosures, received by email. Sign-in is optional:
+visitors' transactions stay in their own browser, and the repository contains only a few parsed sample statements as test fixtures.

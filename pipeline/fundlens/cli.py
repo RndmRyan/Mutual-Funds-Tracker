@@ -55,11 +55,23 @@ def cmd_migrate(args) -> int:
     return 0
 
 
+def ingest_since(last_loaded: date | None, today: date, days: int) -> date:
+    """Read back to the last statement that loaded, or `days`, whichever is earlier.
+
+    After an outage (a new email layout the parser rejects for weeks), the first run with a
+    fixed parser picks up every missed day without anyone asking for a backfill."""
+    window = today - timedelta(days=days)
+    return min(window, last_loaded - timedelta(days=1)) if last_loaded else window
+
+
 def cmd_ingest_imap(args) -> int:
-    since = date(2000, 1, 1) if args.backfill else date.today() - timedelta(days=args.days)
     cfg = ImapConfig.from_env()
     with db.connect() as conn:
         db.migrate(conn)
+        last_loaded = conn.execute(
+            "select max(statement_date) from raw.statements where parse_status = 'ok' and source = 'gmail_imap'"
+        ).fetchone()[0]
+        since = date(2000, 1, 1) if args.backfill else ingest_since(last_loaded, date.today(), args.days)
         run_id = _start(conn, "ingest-imap")
         known = {
             r[0] for r in conn.execute(
