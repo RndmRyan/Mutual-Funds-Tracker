@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ChevronDown, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { fmtPct, fmtPrice, toneClass } from "@/lib/format";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export type BoardFund = { fundKey: string; fundName: string; category: string; latestNav: number };
+export type BoardFund = { fundKey: string; fundName: string; category: string };
 export type BoardPoint = { fundKey: string; date: string; nav: number };
 
 const MAX_LINES = 8;
@@ -16,7 +17,7 @@ const ts = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const day = (t: number) =>
   new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** The signature of the home page: today's prices beside their last eight weeks. */
+/** The signature of the home page: a fund picker above the last eight weeks of the chosen funds. */
 export function NavBoard({
   funds, points, initial,
 }: { funds: BoardFund[]; points: BoardPoint[]; initial: string[] }) {
@@ -30,10 +31,6 @@ export function NavBoard({
     for (const p of points) m.set(p.fundKey, [...(m.get(p.fundKey) ?? []), p]);
     return m;
   }, [points]);
-  const change = (key: string) => {
-    const s = byFund.get(key);
-    return s && s.length > 1 ? s[s.length - 1].nav / s[0].nav - 1 : null;
-  };
 
   const q = filter.trim().toLowerCase();
   const rows = q
@@ -60,100 +57,84 @@ export function NavBoard({
   const slot = (key: string) => SERIES[selected.indexOf(key) % SERIES.length];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <section aria-labelledby="prices-head" className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="prices-head" className="text-xl">Latest prices</h2>
-          <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter funds or categories"
-            aria-label="Filter funds" className="h-9 w-full sm:w-64" />
-        </div>
-        <div className="max-h-[440px] overflow-y-auto border-t border-ink">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-background">
-              <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
-                <th className="w-8 py-2 pl-1 font-normal"><span className="sr-only">On chart</span></th>
-                <th className="py-2 font-normal">Fund</th>
-                <th className="py-2 text-right font-normal">NAV (Rs)</th>
-                <th className="whitespace-nowrap py-2 pr-1 text-right font-normal">8 weeks</th>
-              </tr>
-            </thead>
-            <tbody>
+    <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" aria-label="Choose funds for the chart">
+              Choose funds ({selected.length} of {MAX_LINES})
+              <ChevronDown aria-hidden className="size-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-[min(22rem,calc(100vw-2rem))] p-2">
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter funds or categories"
+              aria-label="Filter funds" className="mb-2 h-9" />
+            <ul className="max-h-64 overflow-y-auto">
               {rows.map((f) => {
                 const on = selected.includes(f.fundKey);
-                const c = change(f.fundKey);
                 return (
-                  <tr key={f.fundKey} onMouseEnter={() => setHovered(f.fundKey)} onMouseLeave={() => setHovered(null)}
-                    className={`border-b border-border transition-colors duration-100 ${on ? "bg-brand-soft/60" : "hover:bg-paper-2"}`}>
-                    <td className="py-2 pl-1 align-top">
+                  <li key={f.fundKey}>
+                    <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-paper-2">
                       <Checkbox checked={on} onCheckedChange={() => toggle(f.fundKey)}
-                        disabled={!on && selected.length >= MAX_LINES}
-                        aria-label={`Show ${f.fundName} on the chart`}
-                        className="mt-0.5 data-checked:border-brand data-checked:bg-brand"
-                        style={on ? { borderColor: slot(f.fundKey), background: slot(f.fundKey) } : undefined} />
-                    </td>
-                    <td className="py-2 pr-2">
-                      <Link href={`/funds/${f.fundKey}`} className="font-semibold no-underline hover:underline">
+                        disabled={!on && selected.length >= MAX_LINES} className="mt-0.5" />
+                      <span>
                         {f.fundName}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">{f.category}</div>
-                    </td>
-                    <td className="py-2 text-right font-mono tabular-nums">{fmtPrice(f.latestNav)}</td>
-                    <td className={`py-2 pr-1 text-right font-mono tabular-nums ${toneClass(c)}`}>{fmtPct(c, 1)}</td>
-                  </tr>
+                        <span className="block text-xs text-muted-foreground">{f.category}</span>
+                      </span>
+                    </label>
+                  </li>
                 );
               })}
-              {rows.length === 0 && (
-                <tr><td colSpan={4} className="py-8 text-center text-muted-foreground">No fund matches “{filter}”.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section aria-labelledby="chart-head" className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="chart-head" className="text-xl">Last eight weeks</h2>
-          <p className="text-[13px] text-muted-foreground">
-            Change since each fund&apos;s first price in the window. Tick up to {MAX_LINES} funds.
-          </p>
-        </div>
-        <div className="well p-3">
-          {selected.length === 0 || data.length < 2 ? (
-            <div className="flex h-[400px] items-center justify-center text-sm text-muted-foreground">
-              Tick a fund in the table to draw its line.
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={400}>
-              <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="var(--grid)" vertical={false} />
-                <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day}
-                  minTickGap={40} stroke="var(--axis)" tick={{ fill: "var(--ink-muted)", fontSize: 11 }} tickLine={false} />
-                <YAxis width={48} axisLine={false} tickLine={false} tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
-                  tickFormatter={(v) => `${Number(v).toFixed(1)}%`} />
-                <Tooltip
-                  contentStyle={{ background: "var(--paper)", border: "1px solid var(--rule)", borderRadius: 10, fontSize: 12 }}
-                  labelFormatter={(t) => day(Number(t))}
-                  formatter={(v, key) => [`${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`, nameOf(String(key))]}
-                />
-                {selected.map((key) => (
-                  <Line key={key} dataKey={key} stroke={slot(key)} dot={false} connectNulls isAnimationActive={false}
-                    strokeWidth={hovered === key ? 3 : 2} strokeOpacity={hovered && hovered !== key ? 0.3 : 1} />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-          {selected.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-ink-2">
-              {selected.map((key) => (
-                <li key={key} className="flex items-center gap-1.5">
-                  <span aria-hidden className="inline-block h-0.5 w-4" style={{ background: slot(key) }} />
-                  {nameOf(key)}
-                </li>
-              ))}
+              {rows.length === 0 && <li className="px-2 py-4 text-center text-sm text-muted-foreground">No fund matches.</li>}
             </ul>
-          )}
-        </div>
-      </section>
+            {selected.length >= MAX_LINES && (
+              <p className="px-2 pt-2 text-xs text-muted-foreground">That is the most the chart can show. Remove one to add another.</p>
+            )}
+          </PopoverContent>
+        </Popover>
+        <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="Funds on the chart">
+          {selected.map((key) => (
+            <li key={key} onMouseEnter={() => setHovered(key)} onMouseLeave={() => setHovered(null)}
+              className="flex max-w-full items-center gap-1.5 rounded-full border border-border bg-paper py-0.5 pl-2.5 pr-1 text-xs text-ink-2">
+              <span aria-hidden className="inline-block h-0.5 w-3.5 shrink-0" style={{ background: slot(key) }} />
+              <span className="truncate">{nameOf(key)}</span>
+              <button type="button" onClick={() => toggle(key)} aria-label={`Remove ${nameOf(key)} from the chart`}
+                className="grid size-5 shrink-0 place-items-center rounded-full hover:bg-paper-3">
+                <X aria-hidden className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="well p-3">
+        {selected.length === 0 || data.length < 2 ? (
+          <div className="flex h-[340px] items-center justify-center text-sm text-muted-foreground">
+            Choose a fund to draw its line.
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={340}>
+            <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke="var(--grid)" vertical={false} />
+              <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day}
+                minTickGap={40} stroke="var(--axis)" tick={{ fill: "var(--ink-muted)", fontSize: 11 }} tickLine={false} />
+              <YAxis width={48} axisLine={false} tickLine={false} tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
+                tickFormatter={(v) => `${Number(v).toFixed(1)}%`} />
+              <Tooltip
+                contentStyle={{ background: "var(--paper)", border: "1px solid var(--rule)", borderRadius: 10, fontSize: 12 }}
+                labelFormatter={(t) => day(Number(t))}
+                formatter={(v, key) => [`${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%`, nameOf(String(key))]}
+              />
+              {selected.map((key) => (
+                <Line key={key} dataKey={key} stroke={slot(key)} dot={false} connectNulls isAnimationActive={false}
+                  strokeWidth={hovered === key ? 3 : 2} strokeOpacity={hovered && hovered !== key ? 0.3 : 1} />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+        <p className="mt-2 px-1 text-[13px] text-muted-foreground">
+          Last eight weeks, as change since each fund&apos;s first price in the window.
+        </p>
+      </div>
     </div>
   );
 }

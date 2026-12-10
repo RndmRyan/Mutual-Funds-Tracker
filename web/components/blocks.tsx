@@ -33,22 +33,21 @@ export function Stat({
   );
 }
 
-export function HealthStrip({ health }: { health: Health | null }) {
+/** Data freshness as a compact box above a table. Neutral when current, warning-coloured when behind. */
+export function DataHealth({ health }: { health: Health | null }) {
   return (
-    <div className="border-b border-border bg-paper-2 px-4 py-1.5 text-xs text-ink-2">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1">
-        {!health ? (
-          <span>No price data has been loaded yet.</span>
-        ) : (
-          <>
-            <span className={health.isFresh ? "tag tag-in" : "tag"}>
-              {health.isFresh ? "Up to date" : `${health.businessDaysStale} business days behind`}
-            </span>
-            <span>Latest price sheet {fmtDate(health.latestStatementDate)}</span>
-            <span>{health.fundsTracked} funds, {health.priceDatesTracked} price dates</span>
-          </>
-        )}
-      </div>
+    <div className={health?.isFresh ? "notice notice-info" : "notice"} role="note">
+      {!health ? (
+        "No price data has been loaded yet."
+      ) : (
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className={health.isFresh ? "tag tag-in" : "tag"}>
+            {health.isFresh ? "Up to date" : `${health.businessDaysStale} business days behind`}
+          </span>
+          <span>Latest price sheet {fmtDate(health.latestStatementDate)}</span>
+          <span>{health.fundsTracked} funds, {health.priceDatesTracked} price dates</span>
+        </span>
+      )}
     </div>
   );
 }

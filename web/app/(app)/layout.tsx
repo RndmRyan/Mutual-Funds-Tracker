@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { devLoginEnabled, signIn, signOut } from "@/auth";
-import { HealthStrip } from "@/components/blocks";
 import { NavLinks } from "@/components/nav-links";
 import { Tracker } from "@/components/tracker";
 import { Button } from "@/components/ui/button";
-import { getHealth } from "@/lib/queries";
 import { getUser, isAdmin } from "@/lib/session";
 
 const REPO = "https://github.com/RndmRyan/Mutual-Funds-Tracker";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [user, health] = await Promise.all([getUser(), getHealth()]);
+  const user = await getUser();
   const nav = [
-    { href: "/", label: "Prices" },
+    { href: "/", label: "Home" },
     { href: "/portfolio", label: "My portfolio" },
     { href: "/funds", label: "Funds" },
     { href: "/leaderboard", label: "Leaderboard" },
@@ -25,7 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {/* Usage analytics only for people who signed in; visitors are not tracked. */}
       {user && <Suspense fallback={null}><Tracker /></Suspense>}
-      <header className="border-b border-border bg-background">
+      <header className="site-header">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
           <Link href="/" className="text-lg font-bold tracking-tight no-underline">
             Fund<span className="text-brand">Lens</span>
@@ -53,7 +51,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </header>
-      <HealthStrip health={health} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-sm text-muted-foreground">

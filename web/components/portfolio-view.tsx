@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BacktestTable, ForecastWarning, RANGE_TABS, Stat } from "@/components/blocks";
+import { BacktestTable, DataHealth, ForecastWarning, RANGE_TABS, Stat } from "@/components/blocks";
 import { PortfolioChart } from "@/components/charts";
 import { TransactionForm, type FundOption } from "@/components/transaction-form";
 import { deleteTransaction } from "@/lib/actions";
 import { fmtDate, fmtPct, fmtPkr, fmtPrice, fmtUnits, rangeStart, toneClass, type RangeKey } from "@/lib/format";
+import type { Health } from "@/lib/queries";
 import type { LocalTxn, PortfolioData } from "@/lib/portfolio-types";
 import { xirr } from "@/lib/xirr";
 
@@ -16,10 +17,10 @@ export type { PortfolioData };
 export type Mode = "account" | "browser" | "memory";
 
 export function PortfolioView({
-  data, funds, today, mode, onAdd, onDelete, banner,
+  data, funds, today, mode, onAdd, onDelete, banner, health,
 }: {
   data: PortfolioData; funds: FundOption[]; today: string; mode: Mode;
-  onAdd?: (t: LocalTxn) => void; onDelete?: (id: string) => void; banner?: React.ReactNode;
+  onAdd?: (t: LocalTxn) => void; onDelete?: (id: string) => void; banner?: React.ReactNode; health?: Health | null;
 }) {
   const [range, setRange] = useState<RangeKey>("all");
   const { holdings, series, txns, forecasts, backtests } = data;
@@ -70,6 +71,7 @@ export function PortfolioView({
           {txns.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{where}</p>}
         </div>
       </div>
+      {health !== undefined && <DataHealth health={health} />}
       {banner}
 
       {txns.length === 0 ? (

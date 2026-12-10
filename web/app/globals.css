@@ -278,6 +278,21 @@
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
   }
+  .notice-info {
+    background: var(--paper-2);
+    border-color: var(--rule);
+  }
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .site-header .tab[aria-current="page"] {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
   .tag {
     display: inline-flex;
     align-items: center;
@@ -324,6 +339,64 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .pipeline-stage {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* Home hero: a white-to-purple wash with two blurred blobs drifting slowly behind it. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: 20px;
+    padding: 2rem 1.25rem;
+    background: linear-gradient(160deg, var(--paper) 30%, color-mix(in oklch, var(--brand) 10%, var(--paper)));
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - 9rem);
+      padding: 3rem 2.5rem;
+    }
+    .hero > .relative {
+      width: 100%;
+    }
+  }
+  .hero-blob {
+    position: absolute;
+    z-index: -1;
+    width: 36rem;
+    height: 36rem;
+    max-width: 90%;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .hero-blob-a {
+    top: -30%;
+    right: -10%;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--brand) 20%, transparent), transparent);
+    animation: blob-drift-a 26s ease-in-out infinite alternate;
+  }
+  .hero-blob-b {
+    bottom: -35%;
+    left: -12%;
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--brand) 14%, transparent), transparent);
+    animation: blob-drift-b 30s ease-in-out infinite alternate;
+  }
+  @keyframes blob-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-12%, 14%, 0) scale(1.15); }
+  }
+  @keyframes blob-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.1); }
+    to { transform: translate3d(14%, -12%, 0) scale(0.95); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-blob {
       animation: none;
     }
   }

@@ -9,6 +9,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Health } from "@/lib/queries";
 import { previewPortfolio, signInToSave } from "@/lib/actions";
 import { CHOICE_KEY, PENDING_KEY, STORE_KEY, readList, writeList, type LocalTxn } from "@/lib/portfolio-types";
 
@@ -24,7 +25,7 @@ function readChoice(): Choice {
 }
 
 /** A visitor's portfolio: transactions live in this browser, priced by the server on request. */
-export function LocalPortfolio({ funds, today }: { funds: FundOption[]; today: string }) {
+export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; today: string; health: Health | null }) {
   const [txns, setTxns] = useState<LocalTxn[] | null>(null);
   const [choice, setChoice] = useState<Choice>(null);
   const [asking, setAsking] = useState<LocalTxn | null>(null);
@@ -94,7 +95,7 @@ export function LocalPortfolio({ funds, today }: { funds: FundOption[]; today: s
 
   return (
     <>
-      <PortfolioView data={data} funds={funds} today={today} mode={mode} onAdd={add} onDelete={remove}
+      <PortfolioView data={data} funds={funds} today={today} mode={mode} health={health} onAdd={add} onDelete={remove}
         banner={error ? <p role="alert" className="notice">Could not work out the values just now. Your entries are safe; reload to try again.</p> : null} />
       <Dialog open={asking !== null} onOpenChange={(open) => !open && setAsking(null)}>
         <DialogContent>

@@ -3,7 +3,7 @@ import type { Backtest, PipelineStats } from "@/lib/queries";
 
 const STAGES = [
   { name: "Inbox", tool: "Gmail", what: "Al Meezan emails the day's prices to a personal mailbox." },
-  { name: "Schedule", tool: "GitHub Actions", what: "A cron job wakes up twice each weekday." },
+  { name: "Schedule", tool: "GitHub Actions", what: "A scheduled job runs every other day and catches up on anything it missed." },
   { name: "Extract", tool: "Python, IMAP", what: "Reads new price emails, read-only, and keeps the original." },
   { name: "Clean", tool: "BeautifulSoup, pandas", what: "Turns the HTML table into typed rows and checks them." },
   { name: "Model", tool: "dbt on Postgres (Neon)", what: "Staging, a type 2 fund dimension, daily facts, marts and 55 tests." },
@@ -58,6 +58,41 @@ const CLEANING = [
   "Parse both date spellings and percentages into types, into one pandas DataFrame with a fixed column order.",
   "Gate the statement: prices positive, 30 to 80 funds, every fund in a category, no duplicate names.",
   "Land rows exactly as printed; dbt then types, de-duplicates and maps renamed funds to one key.",
+];
+
+type Layer = { name: string; note: string; tables: [string, string][] };
+const LAYERS: Layer[] = [
+  {
+    name: "Raw", note: "Landing, never edited",
+    tables: [
+      ["raw.statements", "One row per email, with the original bytes and when it arrived."],
+      ["raw.nav_quotes", "Each row exactly as printed, so the fund name and category repeat on every line. Kept this way so any email can be parsed again."],
+    ],
+  },
+  {
+    name: "Staging", note: "A view",
+    tables: [["stg_nav_quotes", "Typed, renamed funds mapped to one key, one row per fund per date."]],
+  },
+  {
+    name: "Marts", note: "Tables",
+    tables: [
+      ["dim_fund", "One row per fund, and per version when its name or category changed, with valid-from and valid-to dates."],
+      ["fct_nav", "One row per fund per price date: fund key, date, NAV, buy price, sell price, daily return."],
+      ["fct_nav_daily", "The same series with weekends and holidays filled forward, for charts."],
+    ],
+  },
+];
+
+const SIDE = [
+  ["app", "Users, transactions, suggestions, fund merges."],
+  ["ml", "Forecasts and their back-tests."],
+];
+
+const WHY = [
+  ["Normalisation", "A fund's name and category depend on the fund, not on the date. Storing them on every price row repeats them about 280 times a year per fund (a partial dependency, which second and third normal form rule out). They live once in dim_fund instead."],
+  ["Star schema", "In warehouse terms this is a star: one fact table of prices keyed by fund and date, joined to a fund dimension."],
+  ["Why raw stays wide", "The landing table copies the sheet as printed on purpose. It is the audit trail; tidiness starts in dbt."],
+  ["History of names", "dim_fund is a type 2 slowly changing dimension built from the data itself, so a rename keeps the old name for the dates it was printed."],
 ];
 
 function Head({ n, title, children }: { n: string; title: string; children?: React.ReactNode }) {
@@ -188,13 +223,61 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
         </ol>
       </section>
 
+      <section aria-label="Data model">
+        <Head n="04" title="How the data is stored">
+          Every email lands untouched, then dbt reshapes it into two kinds of table: one that describes each fund,
+          and one that holds its prices.
+        </Head>
+        <div className="md:ml-32">
+          <ol className="grid gap-3 lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:gap-0">
+            {LAYERS.map((l, i) => (
+              <li key={l.name} className="relative lg:pr-6">
+                <div className="h-full rounded-xl border border-border bg-paper-2 p-4">
+                  <p className="font-bold">{l.name}</p>
+                  <p className="text-[13px] text-brand">{l.note}</p>
+                  <dl className="mt-3 space-y-3">
+                    {l.tables.map(([t, d]) => (
+                      <div key={t}>
+                        <dt className="font-mono text-xs font-semibold">{t}</dt>
+                        <dd className="mt-0.5 text-[13px] leading-snug text-ink-2">{d}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                {i < LAYERS.length - 1 && (
+                  <span aria-hidden className="absolute right-0 top-1/2 hidden -translate-y-1/2 text-xl text-brand lg:block">→</span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p className="my-3 text-sm text-ink-2"><span aria-hidden className="text-brand">↓ </span>The marts also feed two more schemas.</p>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {SIDE.map(([t, d]) => (
+              <div key={t} className="rounded-xl border border-border p-4">
+                <dt className="font-mono text-xs font-semibold">{t}</dt>
+                <dd className="mt-0.5 text-[13px] leading-snug text-ink-2">{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="mt-10 text-lg">Why it is split</h3>
+          <ul className="mt-3 border-t border-ink">
+            {WHY.map(([k, v]) => (
+              <li key={k} className="grid gap-1 border-b border-border py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <span className="font-semibold">{k}</span>
+                <span className="text-ink-2">{v}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section aria-label="Operations">
-        <Head n="04" title="Running it">
+        <Head n="05" title="Running it">
           Nothing runs on a laptop. GitHub runs the job, Neon holds the data, Vercel serves the site.
         </Head>
         <ul className="border-t border-ink md:ml-32">
           {[
-            ["Schedule", "21:30 Pakistan time on weekdays, and again at 09:00 the next morning for a late email."],
+            ["Schedule", "10:00 Pakistan time on even dates. Price emails land between 21:00 and 07:00, and each run reads back to the last loaded sheet, so nothing is skipped."],
             ["Safe re-runs", "Each email is keyed by a hash of its content, so reading it twice changes nothing."],
             ["Alerts", "A Telegram message when a sheet is rejected or the data falls behind."],
             ["Tests", "Parser unit tests and dbt data tests run in CI before anything deploys."],

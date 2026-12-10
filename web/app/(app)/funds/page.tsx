@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { Tabs } from "@/components/blocks";
+import { DataHealth, Tabs } from "@/components/blocks";
 import { fmtDate, fmtPct, fmtPrice, toneClass } from "@/lib/format";
-import { getFunds } from "@/lib/queries";
+import { getFunds, getHealth } from "@/lib/queries";
 
 export const metadata = { title: "Funds" };
 
 export default async function FundsPage({
   searchParams,
 }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const funds = await getFunds();
+  const [funds, health] = await Promise.all([getFunds(), getHealth()]);
   const categories = [...new Set(funds.map((f) => f.category))];
   const raw = (await searchParams).category;
   const category = typeof raw === "string" && categories.includes(raw) ? raw : "all";
@@ -17,6 +17,7 @@ export default async function FundsPage({
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Funds</h1>
+      <DataHealth health={health} />
       <Tabs
         items={[{ key: "all", label: "All" }, ...categories.map((c) => ({ key: c, label: c }))]}
         current={category}

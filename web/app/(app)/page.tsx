@@ -8,7 +8,7 @@ import { getBacktests, getDailySeries, getFunds, getPipelineStats } from "@/lib/
 // Google's published test site key (always passes) stands in outside production.
 const TEST_SITE_KEY = "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
 const WEEKS = 8;
-// One familiar fund per category to start the chart with; the visitor changes it from the table.
+// One familiar fund per category to start the chart with; the visitor changes it from the picker.
 const STARTERS = ["Equity Funds", "Money Market Fund", "Fixed Income Funds", "Commodity Fund", "Balanced Fund"];
 
 export default async function Home() {
@@ -27,24 +27,26 @@ export default async function Home() {
 
   return (
     <div className="space-y-24">
-      <div className="space-y-10">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <section className="hero">
+        <div className="hero-blob hero-blob-a" aria-hidden />
+        <div className="hero-blob hero-blob-b" aria-hidden />
+        <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
           <div>
-            <h1 className="max-w-[20ch] text-4xl md:text-5xl">Al Meezan fund prices, every working day</h1>
-            <p className="mt-3 max-w-[56ch] text-lg text-ink-2">
+            <h1 className="max-w-[16ch] text-4xl md:text-5xl">Al Meezan fund prices, every working day</h1>
+            <p className="mt-4 max-w-[44ch] text-lg text-ink-2">
               Read from the daily price emails, checked, and charted. Add what you invested to see how it grew.
             </p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/portfolio" className="no-underline">Track my investments</Link>
+            </Button>
           </div>
-          <Button asChild size="lg">
-            <Link href="/portfolio" className="no-underline">Track my investments</Link>
-          </Button>
+          <NavBoard
+            funds={funds.map((f) => ({ fundKey: f.fundKey, fundName: f.fundName, category: f.category }))}
+            points={points}
+            initial={initial}
+          />
         </div>
-        <NavBoard
-          funds={funds.map((f) => ({ fundKey: f.fundKey, fundName: f.fundName, category: f.category, latestNav: f.latestNav }))}
-          points={points}
-          initial={initial}
-        />
-      </div>
+      </section>
       <ProjectStory stats={stats} backtests={backtests} />
       <SuggestionBox siteKey={siteKey} />
     </div>
