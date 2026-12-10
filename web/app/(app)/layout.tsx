@@ -4,7 +4,7 @@ import { devLoginEnabled, signIn, signOut } from "@/auth";
 import { NavLinks } from "@/components/nav-links";
 import { Tracker } from "@/components/tracker";
 import { Button } from "@/components/ui/button";
-import { getUser, isAdmin } from "@/lib/session";
+import { canSeeAdmin, getUser } from "@/lib/session";
 
 const REPO = "https://github.com/RndmRyan/Mutual-Funds-Tracker";
 
@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/compare", label: "Compare" },
     { href: "/methodology", label: "How it works" },
-    ...(user && isAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),
+    ...(user && canSeeAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),
   ];
   return (
     <>
@@ -41,6 +41,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 {devLoginEnabled && (
                   <form action={async () => { "use server"; await signIn("dev", { redirectTo: "/portfolio" }); }}>
                     <Button variant="ghost" size="sm">Dev login</Button>
+                  </form>
+                )}
+                {devLoginEnabled && (
+                  <form action={async () => { "use server"; await signIn("dev-guest", { redirectTo: "/admin" }); }}>
+                    <Button variant="ghost" size="sm">Dev guest</Button>
                   </form>
                 )}
                 <form action={async () => { "use server"; await signIn("google", { redirectTo: "/portfolio" }); }}>
