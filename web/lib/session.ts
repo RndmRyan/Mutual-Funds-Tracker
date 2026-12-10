@@ -18,16 +18,47 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-/** Admins are named in ADMIN_EMAILS (comma-separated). The local dev login is one in development. */
-export function isAdmin(user: SessionUser): boolean {
-  const allowed = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  if (process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_LOGIN === "1") allowed.push("dev@localhost");
-  return user.email !== null && allowed.includes(user.email.toLowerCase());
+const emails = (v: string | undefined) => (v ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+
+export type AdminRole = "admin" | "guest";
+
+/**
+ * Admins are named in ADMIN_EMAILS, read-only guests in ADMIN_GUEST_EMAILS (comma-separated).
+ * In development with AUTH_DEV_LOGIN=1, dev@localhost is an admin and guest@localhost a guest.
+ */
+export function adminRole(user: SessionUser): AdminRole | null {
+  const email = user.email?.toLowerCase();
+  if (!email) return null;
+  const admins = emails(process.env.ADMIN_EMAILS);
+  const guests = emails(process.env.ADMIN_GUEST_EMAILS);
+  if (process.env.NODE_ENV !== "production" && process.env.AUTH_DEV_LOGIN === "1") {
+    admins.push("dev@localhost");
+    guests.push("guest@localhost");
+  }
+  if (admins.includes(email)) return "admin";
+  return guests.includes(email) ? "guest" : null;
 }
 
-/** For admin-only pages. Non-admins get a 404, so the page's existence is not advertised. */
+export function isAdmin(user: SessionUser): boolean {
+  return adminRole(user) === "admin";
+}
+
+/** True for admins and guests: whoever may open the admin area. */
+export function canSeeAdmin(user: SessionUser): boolean {
+  return adminRole(user) !== null;
+}
+
+/** For admin writes. Everyone else gets a 404, so the area's existence is not advertised. */
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser();
   if (!isAdmin(user)) notFound();
   return user;
+}
+
+/** For admin pages that only read: admins and read-only guests. */
+export async function requireAdminViewer(): Promise<{ user: SessionUser; role: AdminRole }> {
+  const user = await requireUser();
+  const role = adminRole(user);
+  if (!role) notFound();
+  return { user, role };
 }

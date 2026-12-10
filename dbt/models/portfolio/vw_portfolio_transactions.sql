@@ -4,7 +4,7 @@
 select
     t.transaction_id,
     t.user_id,
-    t.fund_key,
+    coalesce(m.new_fund_key, t.fund_key)                   as fund_key,
     t.txn_type,
     t.txn_date,
     t.amount_pkr,
@@ -21,11 +21,13 @@ select
     )                                                      as units,
     case when t.txn_type = 'buy' then 1 else -1 end        as direction
 from {{ source('app', 'transactions') }} t
+left join {{ source('app', 'fund_merges') }} m
+  on m.old_fund_key = t.fund_key and m.undone_at is null
 left join lateral (
     -- price on the day, else the latest earlier one, else the earliest later one
     select n.nav_date, n.buy_price_rs, n.sell_price_rs
     from {{ ref('fct_nav') }} n
-    where n.fund_key = t.fund_key
+    where n.fund_key = coalesce(m.new_fund_key, t.fund_key)
     order by (n.nav_date > t.txn_date), abs(n.nav_date - t.txn_date)
     limit 1
 ) p on true

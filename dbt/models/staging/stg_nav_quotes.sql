@@ -26,26 +26,36 @@ with quotes as (
 
 keyed as (
 
+    -- original_key is what the printed name resolves to; fund_key is where the price is
+    -- shown, after any active merge (an old name folded into a newer fund).
     select
-        coalesce(
-            a.fund_key,
-            trim(both '-' from regexp_replace(lower(q.fund_name), '[^a-z0-9]+', '-', 'g'))
-        ) as fund_key,
+        coalesce(m.new_fund_key, k.original_key) as fund_key,
+        k.original_key,
         q.*
     from quotes q
     left join {{ ref('fund_aliases') }} a on lower(a.alias_name) = lower(q.fund_name)
+    cross join lateral (
+        select coalesce(
+            a.fund_key,
+            trim(both '-' from regexp_replace(lower(q.fund_name), '[^a-z0-9]+', '-', 'g'))
+        ) as original_key
+    ) k
+    left join {{ source('app', 'fund_merges') }} m
+        on m.old_fund_key = k.original_key and m.undone_at is null
 
 ),
 
 ranked as (
 
     -- The same price can be printed in two statements (a fund's validity date can lag
-    -- the email by a day). Keep the most recent printing.
+    -- the email by a day). Keep the most recent printing. If a merged fund and its target
+    -- both have a price on one date, the target's own price wins.
     select
         *,
         row_number() over (
             partition by fund_key, nav_date
-            order by statement_date desc nulls last, statement_loaded_at desc, statement_id
+            order by (original_key = fund_key) desc,
+                     statement_date desc nulls last, statement_loaded_at desc, statement_id
         ) as rn
     from keyed
 

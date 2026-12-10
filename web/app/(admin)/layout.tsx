@@ -1,17 +1,23 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/session";
+import { requireAdminViewer } from "@/lib/session";
 
 // The admin area has its own layout on purpose: no fund data strip, no usage tracking, and a
 // header that makes it obvious this is not the product.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAdmin();
+  const { user, role } = await requireAdminViewer();
   return (
     <>
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <span className="font-semibold">FundLens <span className="font-normal text-ink-2">Admin</span></span>
-          <span className="text-sm text-ink-2">Product analytics</span>
+          <nav className="flex flex-wrap items-center gap-4 text-sm text-ink-2">
+            <Link href="/admin" className="hover:text-foreground">Analytics</Link>
+            <Link href="/admin/funds" className="hover:text-foreground">Funds</Link>
+            <Link href="/admin/pipeline" className="hover:text-foreground">Pipeline</Link>
+            <a href="/admin/suggestions.txt" className="hover:text-foreground">Suggestions (.txt)</a>
+          </nav>
           <span className="ml-auto flex items-center gap-4 text-sm text-ink-2">
+            {role === "guest" && <span className="tag">View only</span>}
             <span className="hidden sm:inline">{user.name ?? user.email}</span>
             <Link href="/" className="btn btn-quiet">Back to the site</Link>
           </span>

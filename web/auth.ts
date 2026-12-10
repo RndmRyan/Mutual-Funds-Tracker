@@ -14,6 +14,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...(devLogin
       ? [
           Credentials({
+            id: "dev-guest",
+            name: "Local dev guest",
+            credentials: {},
+            authorize: async () => ({ id: "dev-guest", name: "Dev Guest", email: "guest@localhost" }),
+          }),
+          Credentials({
             id: "dev",
             name: "Local dev user",
             credentials: {},

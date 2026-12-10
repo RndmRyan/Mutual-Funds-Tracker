@@ -22,6 +22,8 @@ sources:
     description: Data entered by signed-in users of the web app.
     tables:
       - name: users
+      - name: fund_merges
+        description: Renamed funds folded into their current name (rows with undone_at null are active).
       - name: transactions
         columns:
           - name: txn_type
