@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/count-up";
 import { fmtDate } from "@/lib/format";
 import type { Backtest, PipelineStats } from "@/lib/queries";
 
@@ -7,7 +8,7 @@ const STAGES = [
   { name: "Extract", tool: "Python, IMAP", what: "Reads new price emails, read-only, and keeps the original." },
   { name: "Clean", tool: "BeautifulSoup, pandas", what: "Turns the HTML table into typed rows and checks them." },
   { name: "Model", tool: "dbt on Postgres (Neon)", what: "Staging, a type 2 fund dimension, daily facts, marts and 55 tests." },
-  { name: "Serve", tool: "Next.js on Vercel", what: "This site, reading the marts directly." },
+  { name: "Serve", tool: "Next.js on Vercel", what: "InvestOptics, reading the marts directly." },
 ];
 
 const STACK = [
@@ -97,7 +98,7 @@ const WHY = [
 
 function Head({ n, title, children }: { n: string; title: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 grid gap-2 border-t border-ink pt-4 md:grid-cols-[8rem_minmax(0,1fr)]">
+    <div className="story-head mb-6 grid gap-2 border-t border-ink pt-4 md:grid-cols-[8rem_minmax(0,1fr)]">
       <span className="text-3xl font-bold tracking-tight text-brand">{n}</span>
       <div className="min-w-0">
         <h2 className="text-2xl">{title}</h2>
@@ -110,21 +111,21 @@ function Head({ n, title, children }: { n: string; title: string; children?: Rea
 export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backtests: Backtest[] }) {
   const thirty = backtests.find((b) => b.horizonDays === 30 && b.maeModel !== null);
   const figures = [
-    { label: "price emails loaded", value: stats.emailsLoaded.toLocaleString("en") },
-    { label: "rejected and kept for replay", value: stats.emailsRejected.toLocaleString("en") },
-    { label: "fund price rows", value: stats.priceRows.toLocaleString("en") },
-    { label: "first and latest statement", value: `${fmtDate(stats.firstStatement)} to ${fmtDate(stats.lastStatement)}`, wide: true },
+    { label: "price emails loaded", value: stats.emailsLoaded },
+    { label: "rejected and kept for replay", value: stats.emailsRejected },
+    { label: "fund price rows", value: stats.priceRows },
   ];
 
   return (
-    <div className="space-y-20">
-      <section aria-labelledby="story-head">
-        <h2 id="story-head" className="max-w-[22ch] text-3xl md:text-4xl">The pipeline behind these prices</h2>
+    <div className="space-y-24">
+      <section aria-labelledby="story-head" className="reveal">
+        <h2 id="story-head" className="max-w-[22ch] text-3xl md:text-4xl">The pipeline, end to end</h2>
         <p className="mt-3 max-w-[60ch] text-lg text-ink-2">
-          A personal data engineering project. It follows my own investing timeline, so it holds about a year of data.
+          Six stages, all automated. A light runs through them in order, the way a day&apos;s price sheet does.
         </p>
 
-        <ol className="pipeline mt-10 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="flow mt-10" aria-hidden><span /><span /><span /></div>
+        <ol className="pipeline mt-3 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
           {STAGES.map((s, i) => (
             <li key={s.name} className="pipeline-stage" style={{ "--i": i } as React.CSSProperties}>
               <span className="text-2xl font-bold tabular-nums">{String(i + 1).padStart(2, "0")}</span>
@@ -135,17 +136,21 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
           ))}
         </ol>
 
-        <dl className="well mt-6 grid gap-6 p-6 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="figures mt-6">
           {figures.map((f) => (
-            <div key={f.label} className={f.wide ? "min-w-0" : undefined}>
-              <dd className={`font-bold tracking-tight tabular-nums ${f.wide ? "text-lg" : "text-3xl"}`}>{f.value}</dd>
+            <div key={f.label}>
+              <dd className="text-3xl font-bold tracking-tight tabular-nums md:text-4xl"><CountUp value={f.value} /></dd>
               <dt className="mt-1 text-[13px] text-muted-foreground">{f.label}</dt>
             </div>
           ))}
+          <div>
+            <dd className="text-lg font-bold tracking-tight tabular-nums">{fmtDate(stats.firstStatement)} to {fmtDate(stats.lastStatement)}</dd>
+            <dt className="mt-1 text-[13px] text-muted-foreground">first and latest statement</dt>
+          </div>
         </dl>
       </section>
 
-      <section aria-label="The stack">
+      <section aria-label="The stack" className="reveal">
         <Head n="01" title="The stack, and why each piece is there" />
         <ul className="border-t border-ink md:ml-32">
           {STACK.map(([tool, why]) => (
@@ -157,12 +162,12 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
         </ul>
       </section>
 
-      <section aria-label="Challenge">
+      <section aria-label="Challenge" className="reveal">
         <Head n="02" title="One year, three email layouts">
           The fund manager changed the email twice in a year without notice. The parser rejected each new layout
           instead of guessing, which is what kept wrong prices out.
         </Head>
-        <ol className="border-t border-ink md:ml-32">
+        <ol className="timeline border-t border-ink md:ml-32">
           {LAYOUTS.map((l, i) => (
             <li key={l.when} className="grid gap-1 border-b border-border py-3 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4">
               <span className="font-semibold">Layout {i + 1}, {l.when}</span>
@@ -187,7 +192,7 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
         </p>
       </section>
 
-      <section aria-label="Data cleaning">
+      <section aria-label="Data cleaning" className="reveal">
         <Head n="03" title="From an email table to a clean row">
           One real row from a price email, before and after.
         </Head>
@@ -223,7 +228,7 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
         </ol>
       </section>
 
-      <section aria-label="Data model">
+      <section aria-label="Data model" className="reveal">
         <Head n="04" title="How the data is stored">
           Every email lands untouched, then dbt reshapes it into two kinds of table: one that describes each fund,
           and one that holds its prices.
@@ -271,7 +276,7 @@ export function ProjectStory({ stats, backtests }: { stats: PipelineStats; backt
         </div>
       </section>
 
-      <section aria-label="Operations">
+      <section aria-label="Operations" className="reveal">
         <Head n="05" title="Running it">
           Nothing runs on a laptop. GitHub runs the job, Neon holds the data, Vercel serves the site.
         </Head>

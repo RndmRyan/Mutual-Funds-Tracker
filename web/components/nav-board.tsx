@@ -116,8 +116,8 @@ export function NavBoard({
             <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <CartesianGrid stroke="var(--grid)" vertical={false} />
               <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day}
-                minTickGap={40} stroke="var(--axis)" tick={{ fill: "var(--ink-muted)", fontSize: 11 }} tickLine={false} />
-              <YAxis width={48} axisLine={false} tickLine={false} tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
+                minTickGap={40} stroke="var(--axis)" tick={{ fill: "var(--ink-muted)", fontSize: 12 }} tickLine={false} />
+              <YAxis width={48} axisLine={false} tickLine={false} tick={{ fill: "var(--ink-muted)", fontSize: 12 }}
                 tickFormatter={(v) => `${Number(v).toFixed(1)}%`} />
               <Tooltip
                 contentStyle={{ background: "var(--paper)", border: "1px solid var(--rule)", borderRadius: 10, fontSize: 12 }}
