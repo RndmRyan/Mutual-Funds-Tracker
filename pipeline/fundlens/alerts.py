@@ -42,10 +42,10 @@ def evaluate(conn: psycopg.Connection) -> list[str]:
         "select latest_nav_date, business_days_stale, is_fresh from analytics.mart_data_health"
     ).fetchone()
     if health is None:
-        messages.append("FundLens: the warehouse has no price data yet.")
+        messages.append("InvestOptics: the warehouse has no price data yet.")
     elif not health[2]:
         messages.append(
-            f"FundLens freshness: no new price sheet for {health[1]} business day(s). "
+            f"InvestOptics freshness: no new price sheet for {health[1]} business day(s). "
             f"Latest prices are dated {health[0]}."
         )
 
@@ -60,7 +60,7 @@ def evaluate(conn: psycopg.Connection) -> list[str]:
     ).fetchall()
     for name, nav_date, ret, z in moves:
         messages.append(
-            f"FundLens movement: {name} moved {float(ret) * 100:+.2f}% on {nav_date}, "
+            f"InvestOptics movement: {name} moved {float(ret) * 100:+.2f}% on {nav_date}, "
             f"about {abs(float(z)):.1f}x its usual daily range. This is a notification, not advice."
         )
     return messages

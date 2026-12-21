@@ -1,4 +1,4 @@
-import type { Backtest, Forecast, Holding, PortfolioPoint, Txn } from "@/lib/queries";
+import type { Backtest, Forecast, Holding, HoldingPoint, PortfolioPoint, Txn } from "@/lib/queries";
 
 /** A transaction held in the visitor's browser (localStorage) rather than the database. */
 export type LocalTxn = {
@@ -30,5 +30,8 @@ export function writeList(key: string, list: LocalTxn[]): boolean {
 }
 
 export type PortfolioData = {
-  holdings: Holding[]; series: PortfolioPoint[]; txns: Txn[]; forecasts: Forecast[]; backtests: Backtest[];
+  holdings: Holding[]; series: PortfolioPoint[]; byFund: HoldingPoint[]; txns: Txn[]; forecasts: Forecast[];
+  backtests: Backtest[];
 };
+
+export const EMPTY_PORTFOLIO: PortfolioData = { holdings: [], series: [], byFund: [], txns: [], forecasts: [], backtests: [] };

@@ -162,6 +162,20 @@ export async function getPortfolioSeries(userId: string, run: QueryFn = query): 
   return rows.map((r) => ({ date: r.nav_date, value: Number(r.value_pkr), invested: Number(r.net_invested_pkr) }));
 }
 
+export type HoldingPoint = { fundKey: string; date: string; value: number; invested: number };
+
+/** The same, one line per fund: what each holding was worth each day next to what went into it. */
+export async function getHoldingSeries(userId: string, run: QueryFn = query): Promise<HoldingPoint[]> {
+  const rows = await run(
+    `select fund_key, nav_date, value_pkr, net_invested_pkr
+       from analytics.vw_portfolio_daily where user_id = $1 order by nav_date, fund_key`,
+    [userId],
+  );
+  return rows.map((r) => ({
+    fundKey: r.fund_key, date: r.nav_date, value: Number(r.value_pkr), invested: Number(r.net_invested_pkr),
+  }));
+}
+
 export type Txn = {
   id: string; fundKey: string; fundName: string; type: "buy" | "sell"; date: string; amount: number;
   units: number | null; price: number | null; priceDate: string | null; unitsAreExact: boolean;

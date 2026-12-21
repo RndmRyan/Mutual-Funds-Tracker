@@ -3,10 +3,12 @@ import { fmtDate } from "@/lib/format";
 import type { Backtest, Health } from "@/lib/queries";
 
 export function Tabs({
-  items, current, hrefFor,
-}: { items: { key: string; label: string }[]; current: string; hrefFor: (key: string) => string }) {
+  items, current, hrefFor, scroll = false,
+}: { items: { key: string; label: string }[]; current: string; hrefFor: (key: string) => string; scroll?: boolean }) {
+  // scroll: one sideways-scrolling row on phones instead of many wrapped lines.
+  const layout = scroll ? "nav-scroll -mx-4 flex-nowrap overflow-x-auto px-4 [&>a]:shrink-0 md:mx-0 md:flex-wrap md:px-0" : "flex-wrap";
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className={`flex gap-1 ${layout}`}>
       {items.map((i) => (
         <Link key={i.key} href={hrefFor(i.key)} className="tab" aria-current={i.key === current} scroll={false}>
           {i.label}

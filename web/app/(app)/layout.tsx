@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { devLoginEnabled, signIn, signOut } from "@/auth";
+import { Wordmark } from "@/components/logo";
 import { NavLinks } from "@/components/nav-links";
 import { Tracker } from "@/components/tracker";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/", label: "Home" },
     { href: "/portfolio", label: "My portfolio" },
     { href: "/funds", label: "Funds" },
-    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/compare", label: "Compare" },
     { href: "/methodology", label: "How it works" },
     ...(user && canSeeAdmin(user) ? [{ href: "/admin", label: "Admin" }] : []),
@@ -24,12 +24,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Usage analytics only for people who signed in; visitors are not tracked. */}
       {user && <Suspense fallback={null}><Tracker /></Suspense>}
       <header className="site-header">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
-          <Link href="/" className="text-lg font-bold tracking-tight no-underline">
-            Fund<span className="text-brand">Lens</span>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-1 px-4 py-2.5 md:py-3">
+          <Link href="/" className="text-lg no-underline" aria-label="InvestOptics, home">
+            <Wordmark />
           </Link>
           <NavLinks items={nav} />
-          <div className="ml-auto flex items-center gap-2 text-sm text-ink-2">
+          <div className="ml-auto flex items-center gap-2 text-sm text-ink-2 max-md:order-2">
             {user ? (
               <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}
                 className="flex items-center gap-3">

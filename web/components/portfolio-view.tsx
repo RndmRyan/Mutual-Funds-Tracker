@@ -1,20 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { BacktestTable, DataHealth, ForecastWarning, RANGE_TABS, Stat } from "@/components/blocks";
-import { PortfolioChart } from "@/components/charts";
+import { BacktestTable, DataHealth, ForecastWarning } from "@/components/blocks";
+import { PortfolioDashboard } from "@/components/portfolio-dashboard";
 import { TransactionForm, type FundOption } from "@/components/transaction-form";
 import { deleteTransaction } from "@/lib/actions";
-import { fmtDate, fmtPct, fmtPkr, fmtPrice, fmtUnits, rangeStart, toneClass, type RangeKey } from "@/lib/format";
+import { fmtDate, fmtPkr, fmtPrice, fmtUnits } from "@/lib/format";
 import type { Health } from "@/lib/queries";
 import type { LocalTxn, PortfolioData } from "@/lib/portfolio-types";
-import { xirr } from "@/lib/xirr";
 
 export type { PortfolioData };
 
 /** account: stored in the database. browser / memory: held client-side and priced on request. */
-export type Mode = "account" | "browser" | "memory";
+export type Mode = "account" | "browser" | "memory" | "sample";
 
 export function PortfolioView({
   data, funds, today, mode, onAdd, onDelete, banner, health,
@@ -22,24 +19,10 @@ export function PortfolioView({
   data: PortfolioData; funds: FundOption[]; today: string; mode: Mode;
   onAdd?: (t: LocalTxn) => void; onDelete?: (id: string) => void; banner?: React.ReactNode; health?: Health | null;
 }) {
-  const [range, setRange] = useState<RangeKey>("all");
-  const { holdings, series, txns, forecasts, backtests } = data;
+  const { holdings, txns, forecasts, backtests } = data;
   const held = holdings.filter((h) => h.unitsHeld > 0);
-
-  const invested = holdings.reduce((s, h) => s + h.invested, 0);
-  const withdrawn = holdings.reduce((s, h) => s + h.withdrawn, 0);
   const value = holdings.reduce((s, h) => s + h.currentValue, 0);
-  const gain = value + withdrawn - invested;
-  const latestDate = series.at(-1)?.date ?? null;
-  const priced = txns.filter((t) => t.units !== null);
-  const annual = latestDate
-    ? xirr([
-        ...priced.map((t) => ({ date: t.date, amount: t.type === "buy" ? -t.amount : t.amount })),
-        { date: latestDate, amount: value },
-      ])
-    : null;
   const approx = txns.some((t) => t.isApproximate);
-  const shown = latestDate ? series.filter((p) => p.date >= rangeStart(range, latestDate)) : [];
 
   // Portfolio-level projection: units held x each fund's forecast range.
   const horizons = [...new Set(forecasts.map((f) => f.horizonDays))].sort((a, b) => a - b);
@@ -61,16 +44,29 @@ export function PortfolioView({
     account: "Saved to your account.",
     browser: "Saved in this browser only. Sign in to keep them across devices.",
     memory: "Not saved: these disappear when you close or reload the page.",
+    sample: "",
   }[mode];
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl">My portfolio</h1>
-          {txns.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{where}</p>}
+          <h1 className="flex items-center gap-3 text-3xl">
+            My portfolio{mode === "sample" && <span className="tag tag-in text-sm tracking-normal">Sample</span>}
+          </h1>
+          {txns.length > 0 && where && <p className="mt-1 text-sm text-muted-foreground">{where}</p>}
         </div>
       </div>
+      {mode === "sample" && (
+        <div className="sample-note" role="note">
+          <p>
+            <strong>This is a sample, not your money.</strong> Five made-up investments, priced with real fund
+            prices, so you can see what InvestOptics does with your numbers. Add your first investment and this
+            is replaced by yours. Nothing here is saved.
+          </p>
+          <a href="#add" className="btn shrink-0 no-underline">Add my own</a>
+        </div>
+      )}
       {health !== undefined && <DataHealth health={health} />}
       {banner}
 
@@ -81,14 +77,7 @@ export function PortfolioView({
         </div>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Current value" value={fmtPkr(value)} sub={latestDate ? `as of ${fmtDate(latestDate)}` : undefined} />
-            <Stat label="Total invested" value={fmtPkr(invested)} sub={withdrawn > 0 ? `${fmtPkr(withdrawn)} withdrawn` : undefined} />
-            <Stat label="Gain or loss" value={fmtPkr(gain)} tone={toneClass(gain)}
-              sub={invested > 0 ? `${fmtPct(gain / invested)} on money invested` : undefined} />
-            <Stat label="Annual return (XIRR)" value={fmtPct(annual)} tone={toneClass(annual)}
-              sub={annual === null ? "Needs at least 30 days of history" : "Money-weighted, per year"} />
-          </div>
+          <PortfolioDashboard data={data} />
 
           {approx && (
             <p className="notice">
@@ -96,53 +85,6 @@ export function PortfolioView({
               exact figure, delete that entry and add it again with the units shown on your account statement.
             </p>
           )}
-
-          <section className="card">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg">Value over time</h2>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Range">
-                {RANGE_TABS.map((t) => (
-                  <button key={t.key} type="button" className="tab" aria-current={t.key === range}
-                    onClick={() => setRange(t.key as RangeKey)}>{t.label}</button>
-                ))}
-              </div>
-            </div>
-            <PortfolioChart points={shown} />
-          </section>
-
-          <section>
-            <h2 className="mb-3 text-lg">Holdings</h2>
-            <div className="overflow-x-auto">
-              <table className="tbl">
-                <thead>
-                  <tr>
-                    <th>Fund</th><th className="num">Units</th><th className="num">Price (Rs)</th>
-                    <th className="num">Invested</th><th className="num">Value</th>
-                    <th className="num">Gain or loss</th><th className="num">Share</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {holdings.map((h) => {
-                    const pct = h.invested > 0 ? h.gain / h.invested : null;
-                    return (
-                      <tr key={h.fundKey}>
-                        <td>
-                          <Link href={`/funds/${h.fundKey}`} className="font-semibold no-underline hover:underline">{h.fundName}</Link>
-                          <div className="text-xs text-muted-foreground">{h.category}</div>
-                        </td>
-                        <td className="num">{fmtUnits(h.unitsHeld)}{h.hasApproximateUnits ? " ≈" : ""}</td>
-                        <td className="num">{fmtPrice(h.latestPrice)}</td>
-                        <td className="num">{fmtPkr(h.invested)}</td>
-                        <td className="num">{fmtPkr(h.currentValue)}</td>
-                        <td className={`num ${toneClass(h.gain)}`}>{fmtPkr(h.gain)} ({fmtPct(pct, 1)})</td>
-                        <td className="num">{value > 0 ? `${((h.currentValue / value) * 100).toFixed(0)}%` : "–"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
 
           <section className="card space-y-4">
             <h2 className="text-lg">Experimental forecast</h2>
@@ -188,10 +130,10 @@ export function PortfolioView({
         </>
       )}
 
-      <section className="well p-5">
-        <h2 className="mb-4 text-lg">Add an investment or withdrawal</h2>
-        <TransactionForm funds={funds} today={today} mode={mode} onAdd={onAdd} />
-        <p className="mt-3 text-xs text-ink-2">
+      <section id="add" className="well scroll-mt-24 p-5">
+        <h2 className="mb-4 text-lg">{mode === "sample" ? "Add your first investment" : "Add an investment or withdrawal"}</h2>
+        <TransactionForm funds={funds} today={today} mode={mode === "sample" ? "memory" : mode} onAdd={onAdd} />
+        <p className="mt-3 max-w-[75ch] text-xs text-ink-2">
           Units are worked out from the fund&apos;s price on that date (offer price for buys, repurchase price
           for sells). If you know the exact units from your statement, enter them and they will be used instead.
         </p>
@@ -229,7 +171,7 @@ export function PortfolioView({
                     </td>
                     <td className="max-w-48 truncate text-ink-2">{t.note}</td>
                     <td className="num">
-                      {mode === "account" ? (
+                      {mode === "sample" ? null : mode === "account" ? (
                         <form action={deleteTransaction}>
                           <input type="hidden" name="id" value={t.id} />
                           <button className="text-xs text-down hover:underline" aria-label={`Delete transaction of ${fmtDate(t.date)}`}>

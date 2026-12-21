@@ -1,4 +1,4 @@
--- FundLens warehouse bootstrap. Idempotent: safe to run on every pipeline start.
+-- InvestOptics warehouse bootstrap. Idempotent: safe to run on every pipeline start.
 -- Schemas:  raw  = immutable landing zone      app = user-owned OLTP data
 --           ml   = model outputs               analytics* = built by dbt
 create schema if not exists raw;

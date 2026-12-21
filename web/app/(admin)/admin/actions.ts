@@ -56,7 +56,7 @@ export async function rebuildNow(): Promise<AdminResult> {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "fundlens-admin",
+      "User-Agent": "investoptics-admin",
     },
     body: JSON.stringify({ ref: "main" }),
   });

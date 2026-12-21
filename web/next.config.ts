@@ -8,9 +8,19 @@ const nextConfig: NextConfig = {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
   },
-  // FundLens briefly lived under /FundLens; keep any links shared then working.
   async redirects() {
     return [
+      // The app was called FundLens until Dec 2026. Old links move to the new address; /api stays
+      // put so the auth callback and the public stats feed keep answering on the old host too.
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "fundlens-pk.vercel.app" }],
+        destination: "https://investoptics.vercel.app/:path",
+        permanent: true,
+      },
+      // Leaderboard and Compare are one tab now; the leaderboard is what /compare shows first.
+      { source: "/leaderboard", destination: "/compare", permanent: true },
+      // It also briefly lived under /FundLens; keep any links shared then working.
       { source: "/FundLens", destination: "/", permanent: false },
       { source: "/FundLens/:path*", destination: "/:path*", permanent: false },
     ];

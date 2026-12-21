@@ -15,7 +15,7 @@ const dateLabel = (t: number) =>
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const precise = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 });
 
-const axis = { stroke: "var(--axis)", tick: { fill: "var(--ink-muted)", fontSize: 11 }, tickLine: false } as const;
+const axis = { stroke: "var(--axis)", tick: { fill: "var(--ink-muted)", fontSize: 12 }, tickLine: false } as const;
 const tooltipStyle = {
   contentStyle: {
     background: "var(--paper)", border: "1px solid var(--grid)", borderRadius: 8, fontSize: 12, color: "var(--ink)",

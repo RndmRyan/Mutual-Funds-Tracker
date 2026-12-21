@@ -147,6 +147,9 @@
     min-width: 0;
     text-wrap: balance;
   }
+  p {
+    text-wrap: pretty; /* no last line of one word */
+  }
   ::selection {
     background: var(--brand-soft);
     color: var(--brand-soft-ink);
@@ -274,7 +277,7 @@
   .notice {
     background: var(--warn-bg);
     border: 1px solid var(--warn-rule);
-    border-radius: 6px;
+    border-radius: 12px;
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
   }
@@ -399,5 +402,392 @@
     .hero-blob {
       animation: none;
     }
+  }
+}
+
+@layer components {
+  /* Compare: the leaderboard's picker bar sticks to the bottom of the screen while you tick funds. */
+  .compare-bar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 10;
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: color-mix(in oklch, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px oklch(20% 0 0 / 0.08);
+  }
+}
+
+@layer components {
+  /* The portfolio dashboard: KPI tiles, a 12-column grid of panels, and one row per holding. */
+  .dash {
+    display: grid;
+    gap: 1rem;
+    container-type: inline-size; /* laid out by its own width, so the scaled preview on Home stays desktop */
+  }
+  .dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @container (min-width: 44rem) {
+    .dash-kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .dash-kpi {
+    min-width: 0;
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--ink);
+    border-radius: 0 0 12px 12px;
+    background: var(--paper);
+    padding: 0.85rem 1rem 1rem;
+  }
+  .dash-kpi:first-child {
+    border-top-color: var(--brand);
+  }
+  .dash-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @container (min-width: 56rem) {
+    .dash-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+  .dash-panel {
+    min-width: 0;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper);
+    padding: 1rem 1rem 1.1rem;
+  }
+  .dash-title {
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .dash-note {
+    margin-top: 0.15rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+  .dash-bar {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 4px;
+  }
+  .dash-stories {
+    border-top: 1px solid var(--ink);
+  }
+  .dash-story {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.9rem 0.5rem 0.9rem 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    box-shadow: inset 3px 0 0 var(--swatch);
+  }
+  .dash-story > div:first-child {
+    flex: 1 1 22rem;
+  }
+}
+
+@layer components {
+  .sample-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    border: 1px dashed color-mix(in oklch, var(--brand) 55%, var(--rule));
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand-soft-ink);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+  }
+  .sample-note p {
+    flex: 1 1 28rem;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--brand);
+  }
+  /* The thinking orb sits behind the hero copy, large and faint. */
+  .hero-orb {
+    position: absolute;
+    z-index: -1;
+    top: -9rem;
+    right: -9rem;
+    width: 22rem;
+    aspect-ratio: 1;
+    opacity: 0.3;
+  }
+  @media (min-width: 1024px) {
+    .hero-orb {
+      top: -9rem;
+      right: -7rem;
+      width: 34rem;
+      opacity: 0.5;
+    }
+  }
+
+  /* Home: a desktop screen showing the dashboard, cut off below and fading to nothing. */
+  .screen {
+    margin-top: 2.5rem;
+    border: 1px solid var(--rule);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--paper);
+    box-shadow: 0 -2px 40px color-mix(in oklch, var(--brand) 10%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 88%);
+  }
+  .screen-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-2);
+    border-radius: 14px 14px 0 0;
+  }
+  .screen-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .screen-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+  .screen-url {
+    flex: 1;
+    max-width: 22rem;
+    margin-inline: auto;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .screen-crop {
+    position: relative;
+    overflow: hidden;
+    min-height: 12rem;
+  }
+  .screen-page {
+    transform-origin: top left;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+
+  .built {
+    display: grid;
+    gap: 2.5rem;
+    padding: 2rem 1.5rem;
+    border-radius: 20px;
+    background: linear-gradient(160deg, var(--paper-2), color-mix(in oklch, var(--brand) 7%, var(--paper-2)));
+    border: 1px solid var(--rule);
+  }
+  @media (min-width: 768px) {
+    .built {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding: 2.5rem;
+    }
+  }
+}
+
+@layer components {
+  /* How it works */
+  @media (min-width: 1024px) {
+    .hero.hero-quiet {
+      min-height: 0;
+      padding-block: 4rem;
+    }
+  }
+  .method-orb {
+    position: absolute;
+    z-index: -1;
+    display: none;
+    top: 50%;
+    right: 2%;
+    width: 30rem;
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    opacity: 0.55;
+  }
+  @media (min-width: 1100px) {
+    .method-orb {
+      display: block;
+    }
+  }
+  .chip {
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    animation: chip-in 600ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms + 150ms);
+  }
+  @keyframes chip-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* Packets running along the pipeline, in step with the stage pulse (6 stages x 1.2s). */
+  .flow {
+    position: relative;
+    display: none;
+    height: 10px;
+    overflow: hidden;
+    background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat;
+  }
+  @media (min-width: 1024px) {
+    .flow {
+      display: block;
+    }
+  }
+  .flow span {
+    position: absolute;
+    inset: 0;
+    animation: flow-run 7.2s linear infinite;
+    animation-delay: calc(var(--n, 0) * -2.4s);
+    will-change: transform;
+  }
+  .flow span:nth-child(2) {
+    --n: 1;
+  }
+  .flow span:nth-child(3) {
+    --n: 2;
+  }
+  .flow span::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 1px;
+    width: 28px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, transparent, var(--brand));
+  }
+  @keyframes flow-run {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .figures {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  @media (min-width: 640px) {
+    .figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .figures {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Sections rise in as they scroll into view, driven by the scroll itself (no script). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: reveal-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+      .story-head > span {
+        animation: head-num linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 30%;
+      }
+      .timeline {
+        position: relative;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: -1px;
+        width: 100%;
+        height: 2px;
+        background: var(--brand);
+        transform-origin: left;
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 50%;
+      }
+    }
+  }
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes head-num {
+    from {
+      opacity: 0.15;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow span,
+    .chip {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  .nav-scroll {
+    scrollbar-width: none;
+  }
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
   }
 }

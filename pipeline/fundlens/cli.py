@@ -88,7 +88,7 @@ def cmd_ingest_imap(args) -> int:
                 except (StatementRejected, ValueError) as exc:
                     failed += 1
                     record_failure(conn, raw, "gmail_imap", str(exc), mail.message_id, mail.received_at)
-                    alerts.send(f"FundLens: could not read the price sheet '{mail.subject}': {exc}")
+                    alerts.send(f"InvestOptics: could not read the price sheet '{mail.subject}': {exc}")
                     continue
                 if load_statement(conn, df, raw, "gmail_imap", mail.message_id, mail.received_at):
                     loaded += 1
@@ -96,7 +96,7 @@ def cmd_ingest_imap(args) -> int:
                     skipped += 1
         except Exception as exc:
             _finish(conn, run_id, "failed", {"error": type(exc).__name__})
-            alerts.send(f"FundLens: email ingestion failed ({type(exc).__name__}).")
+            alerts.send(f"InvestOptics: email ingestion failed ({type(exc).__name__}).")
             raise
         detail = {"loaded": loaded, "already_loaded": skipped, "failed": failed, "since": since}
         _finish(conn, run_id, "failed" if failed else "ok", detail)
@@ -157,7 +157,7 @@ def cmd_dbt(args) -> int:
     cmd = [dbt_bin, *args.dbt_args, "--project-dir", dbt_dir, "--profiles-dir", dbt_dir]
     code = subprocess.run(cmd, env=dbt_env()).returncode
     if code != 0 and args.dbt_args and args.dbt_args[0] == "build":
-        alerts.send("FundLens: dbt build failed - a model or data-quality test did not pass.")
+        alerts.send("InvestOptics: dbt build failed - a model or data-quality test did not pass.")
     return code
 
 

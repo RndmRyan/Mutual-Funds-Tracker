@@ -1,0 +1,35 @@
+name: Revert a failed production deploy
+
+# Vercel reports each deployment back to GitHub. If the production build of the
+# commit at the tip of main fails, revert that commit so main matches what is
+# live. Vercel keeps serving the previous deployment either way.
+on: deployment_status
+
+permissions:
+  contents: write
+
+jobs:
+  revert:
+    if: >-
+      (github.event.deployment_status.state == 'failure' || github.event.deployment_status.state == 'error') &&
+      startsWith(github.event.deployment.environment, 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - name: Revert the failed commit if it is still the tip of main
+        env:
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$SHA" ]; then
+            echo "main has moved past $SHA; leaving it alone."; exit 0
+          fi
+          if git log -1 --format=%s | grep -q "^Revert "; then
+            echo "The tip is already a revert; stopping so this cannot loop."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git revert --no-edit HEAD
+          git push origin main

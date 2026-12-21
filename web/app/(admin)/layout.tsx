@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/logo";
 import { requireAdminViewer } from "@/lib/session";
 
 // The admin area has its own layout on purpose: no fund data strip, no usage tracking, and a
@@ -9,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-semibold">FundLens <span className="font-normal text-ink-2">Admin</span></span>
+          <span className="flex items-center gap-2"><Wordmark /><span className="text-ink-2">Admin</span></span>
           <nav className="flex flex-wrap items-center gap-4 text-sm text-ink-2">
             <Link href="/admin" className="hover:text-foreground">Analytics</Link>
             <Link href="/admin/funds" className="hover:text-foreground">Funds</Link>
