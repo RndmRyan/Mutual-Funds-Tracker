@@ -11,9 +11,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Health } from "@/lib/queries";
 import { previewPortfolio, signInToSave } from "@/lib/actions";
-import { CHOICE_KEY, PENDING_KEY, STORE_KEY, readList, writeList, type LocalTxn } from "@/lib/portfolio-types";
-
-const EMPTY: PortfolioData = { holdings: [], series: [], txns: [], forecasts: [], backtests: [] };
+import { CHOICE_KEY, EMPTY_PORTFOLIO as EMPTY, PENDING_KEY, STORE_KEY, readList, writeList, type LocalTxn } from "@/lib/portfolio-types";
+import { SAMPLE_TXNS } from "@/lib/sample-portfolio";
 type Choice = "browser" | "none" | null;
 
 function readChoice(): Choice {
@@ -29,9 +28,9 @@ export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; 
   const [txns, setTxns] = useState<LocalTxn[] | null>(null);
   const [choice, setChoice] = useState<Choice>(null);
   const [asking, setAsking] = useState<LocalTxn | null>(null);
-  const [data, setData] = useState<PortfolioData>(EMPTY);
+  const [priced, setPriced] = useState<{ data: PortfolioData; sample: boolean } | null>(null);
   const [error, setError] = useState(false);
-  const [loading, startLoading] = useTransition();
+  const [, startLoading] = useTransition();
 
   useEffect(() => {
     setTxns(readList(STORE_KEY)); // eslint-disable-line react-hooks/set-state-in-effect -- storage exists only after mount
@@ -42,7 +41,9 @@ export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; 
     if (txns === null) return;
     startLoading(async () => {
       try {
-        setData(txns.length ? await previewPortfolio(txns) : EMPTY);
+        // No entries of their own yet: show the sample, priced the same way, but never stored.
+        const data = await previewPortfolio(txns.length ? txns : SAMPLE_TXNS);
+        setPriced({ data, sample: txns.length === 0 });
         setError(false);
       } catch {
         setError(true);
@@ -79,9 +80,13 @@ export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; 
   };
 
   const remove = (id: string) => commit((txns ?? []).filter((t) => t.id !== id), choice);
-  const mode: Mode = choice === "browser" ? "browser" : "memory";
+  const sample = txns !== null && txns.length === 0;
+  const mode: Mode = sample ? "sample" : choice === "browser" ? "browser" : "memory";
 
-  if (txns === null || (loading && data.txns.length === 0 && txns.length > 0)) {
+  // Never show the sample's numbers under the visitor's own label, or the other way round.
+  const data = priced && priced.sample === sample ? priced.data : null;
+
+  if (txns === null || (data === null && !error)) {
     return (
       <div className="space-y-6" aria-busy>
         <Skeleton className="h-9 w-56" />
@@ -95,10 +100,10 @@ export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; 
 
   return (
     <>
-      <PortfolioView data={data} funds={funds} today={today} mode={mode} health={health} onAdd={add} onDelete={remove}
+      <PortfolioView data={data ?? EMPTY} funds={funds} today={today} mode={mode} health={health} onAdd={add} onDelete={remove}
         banner={error ? <p role="alert" className="notice">Could not work out the values just now. Your entries are safe; reload to try again.</p> : null} />
       <Dialog open={asking !== null} onOpenChange={(open) => !open && setAsking(null)}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Save this in your browser?</DialogTitle>
             <DialogDescription>
@@ -106,7 +111,7 @@ export function LocalPortfolio({ funds, today, health }: { funds: FundOption[]; 
               instead to keep them in your account across devices.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-between">
+          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-between">
             <Button variant="ghost" onClick={() => answer("none")}>No, do not save</Button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button variant="outline" onClick={() => answer("google")}>Sign in with Google and save</Button>

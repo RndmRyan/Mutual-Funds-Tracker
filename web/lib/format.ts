@@ -5,6 +5,9 @@ const units = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 4 });
 export const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 
 export const fmtPkr = (v: number | null) => (v === null ? "–" : `Rs ${pkr.format(v)}`);
+/** A gain or loss in rupees: "+Rs 1,200", "−Rs 300", "Rs 0". */
+export const fmtSignedPkr = (v: number | null) =>
+  v === null ? "–" : Math.round(v) === 0 ? "Rs 0" : `${v > 0 ? "+" : "−"}Rs ${pkr.format(Math.abs(v))}`;
 export const fmtPrice = (v: number | null) => (v === null ? "–" : price.format(v));
 export const fmtUnits = (v: number | null) => (v === null ? "–" : units.format(v));
 export const fmtPct = (v: number | null, digits = 2) =>
