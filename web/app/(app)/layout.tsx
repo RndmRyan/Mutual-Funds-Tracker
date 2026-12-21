@@ -59,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-sm text-muted-foreground">
-          <span>A personal data engineering project. Not affiliated with Al Meezan. Not financial advice.</span>
+          <span>A personal data engineering project by <a href="https://rayyanzia.vercel.app" className="underline">Rayyan Zia</a>. Not affiliated with Al Meezan. Not financial advice.</span>
           <span className="ml-auto flex gap-4">
             <Link href="/methodology" className="underline">How it works</Link>
             <a href={REPO} className="underline">Source on GitHub</a>

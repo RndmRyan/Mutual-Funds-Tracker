@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
   },
+  // FundLens briefly lived under /FundLens; keep any links shared then working.
+  async redirects() {
+    return [
+      { source: "/FundLens", destination: "/", permanent: false },
+      { source: "/FundLens/:path*", destination: "/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

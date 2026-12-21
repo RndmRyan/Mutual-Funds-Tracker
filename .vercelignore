@@ -1,0 +1,9 @@
+# CLI deploys from the repo root upload only the web app (Root Directory is "web").
+# Everything else, data/ above all (Gmail printouts with personal details), stays local.
+/*
+!/web
+/web/node_modules
+/web/.next
+/web/.vercel
+/web/.env*
+/web/tsconfig.tsbuildinfo
