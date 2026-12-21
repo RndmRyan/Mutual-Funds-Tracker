@@ -13,7 +13,7 @@ const SOURCE_TABS = [
 const SOURCE_LABEL: Record<string, string> = { web: "Real users", simulator: "Simulated traffic" };
 const PAGE_LABEL: Record<string, string> = {
   "/portfolio": "My portfolio", "/funds": "Fund list", "/funds/[fundKey]": "Fund detail",
-  "/leaderboard": "Leaderboard", "/compare": "Compare", "/methodology": "How it works",
+  "/leaderboard": "Leaderboard (old)", "/compare": "Compare", "/methodology": "How it works",
 };
 const RANGE_LABEL: Record<string, string> = {
   "1m": "1 month", "3m": "3 months", "6m": "6 months", "1y": "1 year", ytd: "This year", all: "All history",

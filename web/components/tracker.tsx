@@ -6,18 +6,19 @@ import type { ClientEventType, EventProps } from "@/lib/analytics";
 
 type Tracked = { type: ClientEventType; props: EventProps };
 type View = {
-  path: string; fundKey?: string; category?: string; range?: string; forecast: boolean; funds: string;
+  path: string; fundKey?: string; category?: string; range?: string; window?: string; forecast: boolean; funds: string;
 };
 
 /** Reduce a URL to the few facts worth recording. Raw URLs never leave the browser. */
 function describe(pathname: string, params: URLSearchParams): View {
   const fund = pathname.match(/^\/funds\/([^/]+)$/);
-  const known = ["/portfolio", "/funds", "/leaderboard", "/compare", "/methodology", "/admin"];
+  const known = ["/portfolio", "/funds", "/compare", "/methodology", "/admin"];
   return {
     path: fund ? "/funds/[fundKey]" : known.includes(pathname) ? pathname : "/other",
     fundKey: fund ? decodeURIComponent(fund[1]) : undefined,
     category: params.get("category") ?? undefined,
-    range: params.get("range") ?? params.get("window") ?? undefined,
+    range: params.get("range") ?? undefined,
+    window: params.get("window") ?? undefined, // the leaderboard's period, on /compare
     forecast: params.get("forecast") === "1",
     funds: params.getAll("f").sort().join("|"),
   };
@@ -30,14 +31,14 @@ const cleanRange = (r?: string) => (r && RANGES.has(r) ? r : undefined);
 function diff(prev: View | null, next: View): Tracked[] {
   const base: EventProps = { path: next.path, fund_key: next.fundKey };
   if (!prev || prev.path !== next.path || prev.fundKey !== next.fundKey) {
-    return [{ type: "page_view", props: { ...base, category: next.category, range: cleanRange(next.range) } }];
+    return [{ type: "page_view", props: { ...base, category: next.category, range: cleanRange(next.range ?? next.window) } }];
   }
   const out: Tracked[] = [];
   if (prev.range !== next.range && cleanRange(next.range)) {
-    out.push({
-      type: next.path === "/leaderboard" ? "leaderboard_window_selected" : "range_selected",
-      props: { ...base, range: cleanRange(next.range) },
-    });
+    out.push({ type: "range_selected", props: { ...base, range: cleanRange(next.range) } });
+  }
+  if (prev.window !== next.window && cleanRange(next.window)) {
+    out.push({ type: "leaderboard_window_selected", props: { ...base, range: cleanRange(next.window) } });
   }
   if (prev.forecast !== next.forecast) out.push({ type: "forecast_toggled", props: { ...base, forecast_on: next.forecast } });
   if (prev.category !== next.category && next.category) {

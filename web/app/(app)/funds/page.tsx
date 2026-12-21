@@ -16,9 +16,9 @@ export default async function FundsPage({
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Funds</h1>
+      <h1 className="text-3xl">Funds</h1>
       <DataHealth health={health} />
-      <Tabs
+      <Tabs scroll
         items={[{ key: "all", label: "All" }, ...categories.map((c) => ({ key: c, label: c }))]}
         current={category}
         hrefFor={(k) => (k === "all" ? "/funds" : `/funds?category=${encodeURIComponent(k)}`)}
