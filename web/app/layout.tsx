@@ -7,9 +7,10 @@ const epilogue = Epilogue({ variable: "--font-epilogue", subsets: ["latin"], wei
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
-  title: { default: "FundLens", template: "%s · FundLens" },
+  title: { default: "InvestOptics", template: "%s · InvestOptics" },
+  metadataBase: new URL("https://investoptics.vercel.app"),
   description:
-    "A personal data engineering project: Al Meezan mutual fund prices, loaded daily from email, checked, and charted. Not affiliated with Al Meezan. Not financial advice.",
+    "Your Al Meezan mutual fund investments, shaped into a dashboard: what you put in, what it earned, and how each holding grew. Not affiliated with Al Meezan. Not financial advice.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

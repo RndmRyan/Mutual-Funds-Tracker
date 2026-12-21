@@ -1,9 +1,9 @@
-# FundLens — Mutual Funds Tracker
+# InvestOptics — Mutual Funds Tracker
 
 Track what your mutual fund investments are actually worth over time.
 
 An asset manager emails one price sheet per business day: today's prices only, no history.
-FundLens turns that email into a validated price history, performance analytics, and a
+InvestOptics turns that email into a validated price history, performance analytics, and a
 personal portfolio view where you enter what you invested and when, and see how it grew.
 
 > **Educational project. Not financial advice.** It reports publicly disclosed fund prices and
